@@ -1,0 +1,5 @@
+Contact: https://github.com/demccormack/wordspeltwrong/security/advisories/new
+Expires: 2027-11-28T00:00:00.000Z
+Preferred-Languages: en
+Policy: https://github.com/demccormack/wordspeltwrong/blob/main/SECURITY.md
+Canonical: https://wordspeltwrong.io/.well-known/security.txt
