@@ -119,7 +119,7 @@ jobs:
           node-version-file: .nvmrc
 
       - name: Check JavaScript, JSON and Markdown formatting
-        run: npx --yes prettier@3 --check "app/javascript/**/*.js" ".vscode/*.json" "*.md" ".github/**/*.md"
+        run: npx --yes prettier@3 --check "app/javascript/**/*.js" ".vscode/*.json" "*.md" ".github/**/*.md" "docs/**/*.md"
 
       - name: Test flatness and visitor persistence
         run: node --test spec/javascript/flatness_test.mjs

@@ -63,12 +63,12 @@ In the repository, go to **Settings → Environments → New environment**, name
 
 Add these as **environment secrets** on `production` (not repository secrets, so pull request workflows can never read them):
 
-| Secret                             | Where to get it                                                                                          |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `DEPLOY_HOST`                      | The Droplet's IPv4 address.                                                                              |
-| `DEPLOY_SSH_PRIVATE_KEY`           | Contents of `~/.ssh/wordspeltwrong_deploy` from step 1.2.                                                |
-| `DEPLOY_KNOWN_HOSTS`               | Output of `ssh-keyscan` from step 1.8.                                                                   |
-| `RAILS_MASTER_KEY`                 | Contents of your local, git-ignored `config/master.key`.                                                 |
+| Secret                             | Where to get it                                                                                        |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `DEPLOY_HOST`                      | The Droplet's IPv4 address.                                                                            |
+| `DEPLOY_SSH_PRIVATE_KEY`           | Contents of `~/.ssh/wordspeltwrong_deploy` from step 1.2.                                              |
+| `DEPLOY_KNOWN_HOSTS`               | Output of `ssh-keyscan` from step 1.8.                                                                 |
+| `RAILS_MASTER_KEY`                 | Contents of your local, git-ignored `config/master.key`.                                               |
 | `WORDSPELTWRONG_DATABASE_PASSWORD` | Generate a long random value: `openssl rand -base64 36`. It is used by both the app and the accessory. |
 
 Set them with `gh secret set <NAME> --env production` (it prompts for the value, so it never enters your shell history). No registry secret is needed: the workflow uses the short-lived `GITHUB_TOKEN` to push and pull images.
@@ -145,14 +145,14 @@ bin/kamal accessory exec db --reuse \
 
 ## 8. Troubleshooting
 
-| Symptom                              | Check                                                                                                                            |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| Deploy fails at health check         | `bin/kamal app logs`. Usually a missing secret, a failing `db:prepare`, or DB not booted (run action `setup`).                   |
-| Certificate not issued               | DNS `A` record must resolve to the Droplet; ports 80 and 443 must be open.                                                       |
-| `Kamal` reports a deploy lock        | Another deploy is running, or one was interrupted. Confirm none is running, then `bin/kamal lock release`.                       |
-| SSH host key / authentication error  | Re-check `DEPLOY_KNOWN_HOSTS`, `DEPLOY_SSH_PRIVATE_KEY` and `DEPLOY_HOST` secrets, and that user `deploy` can log in.           |
-| Cannot connect to the database       | `bin/kamal accessory details db`; confirm the password secret matches the one used when the accessory first booted.              |
-| Image pull denied                    | Confirm the workflow has `packages: write` and the package belongs to this repository.                                           |
+| Symptom                             | Check                                                                                                                 |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Deploy fails at health check        | `bin/kamal app logs`. Usually a missing secret, a failing `db:prepare`, or DB not booted (run action `setup`).        |
+| Certificate not issued              | DNS `A` record must resolve to the Droplet; ports 80 and 443 must be open.                                            |
+| `Kamal` reports a deploy lock       | Another deploy is running, or one was interrupted. Confirm none is running, then `bin/kamal lock release`.            |
+| SSH host key / authentication error | Re-check `DEPLOY_KNOWN_HOSTS`, `DEPLOY_SSH_PRIVATE_KEY` and `DEPLOY_HOST` secrets, and that user `deploy` can log in. |
+| Cannot connect to the database      | `bin/kamal accessory details db`; confirm the password secret matches the one used when the accessory first booted.   |
+| Image pull denied                   | Confirm the workflow has `packages: write` and the package belongs to this repository.                                |
 
 ## 9. Future scaling
 
