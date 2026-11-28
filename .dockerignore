@@ -39,6 +39,10 @@
 # Ignore CI service files.
 /.github
 
+# Ignore deployment configuration.
+/.kamal
+/config/deploy*.yml
+
 # Ignore development files
 /.devcontainer
 

@@ -58,3 +58,5 @@ gem "capybara", "~> 3.40", group: :test
 gem "selenium-webdriver", "~> 4.53", group: :test
 
 gem "annotaterb", "~> 4.26", group: :development
+
+gem "kamal", "~> 2.12", group: :development, require: false

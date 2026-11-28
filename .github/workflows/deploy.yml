@@ -1,0 +1,124 @@
+name: Deploy
+
+# Pushes to main run the full CI suite, then deploy to production.
+# Manual runs can bootstrap the server (setup), redeploy, or roll back.
+# This workflow never runs for pull requests, so PR code can't reach production secrets.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Kamal action to run"
+        type: choice
+        options:
+          - deploy
+          - setup
+          - rollback
+        default: deploy
+      version:
+        description: "Git SHA to roll back to (rollback only)"
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+# Never run two production deployments at once, and never cancel one part-way through.
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: ci
+    # Run after a successful CI run, or when CI was skipped for a manual run.
+    if: ${{ !cancelled() && (needs.ci.result == 'success' || needs.ci.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: https://wordspeltwrong.io
+    permissions:
+      contents: read
+      packages: write
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
+      WORDSPELTWRONG_DATABASE_PASSWORD: ${{ secrets.WORDSPELTWRONG_DATABASE_PASSWORD }}
+      # Short-lived, repository-scoped token: no long-lived registry credential is stored.
+      KAMAL_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Set up SSH
+        uses: webfactory/ssh-agent@v0.10.0
+        with:
+          ssh-private-key: ${{ secrets.DEPLOY_SSH_PRIVATE_KEY }}
+
+      - name: Trust the production host key
+        env:
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" >> ~/.ssh/known_hosts
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run Kamal
+        env:
+          KAMAL_ACTION: ${{ inputs.action || 'deploy' }}
+          ROLLBACK_VERSION: ${{ inputs.version }}
+        run: |
+          case "$KAMAL_ACTION" in
+            deploy) bin/kamal deploy ;;
+            setup) bin/kamal setup ;;
+            rollback)
+              if ! [[ "$ROLLBACK_VERSION" =~ ^[0-9a-f]{40}$ ]]; then
+                echo "::error::Rollback needs the full 40-character Git SHA of a previous release."
+                exit 1
+              fi
+              bin/kamal rollback "$ROLLBACK_VERSION"
+              ;;
+          esac
+
+      - name: Verify production health
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            if curl --fail --silent --show-error --max-time 10 https://wordspeltwrong.io/up > /dev/null; then
+              echo "Production is healthy."
+              exit 0
+            fi
+            echo "Attempt $attempt failed; retrying in 10s."
+            sleep 10
+          done
+          echo "::error::Production health check failed."
+          exit 1
+
+      - name: Report result
+        if: always()
+        run: |
+          echo "### Deployment ${{ job.status }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Action: \`${{ inputs.action || 'deploy' }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Commit: \`${{ github.sha }}\`" >> "$GITHUB_STEP_SUMMARY"
