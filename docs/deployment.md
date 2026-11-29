@@ -33,7 +33,28 @@ Do this privately in the DigitalOcean console and your own terminal. Creating th
 
    Then set `PermitRootLogin no` and `PasswordAuthentication no` in `/etc/ssh/sshd_config`, and run `systemctl restart ssh`. Confirm you can log in as `deploy` in a second terminal **before** closing the root session.
 
-4. **Install Docker** as `deploy` (Kamal also installs it if missing): `curl -fsSL https://get.docker.com | sudo sh && sudo usermod -aG docker deploy`.
+4. **Install Docker** from Docker's official `apt` repository (Kamal can install Docker itself, but this keeps updates under apt). As `deploy`, following the [Docker docs](https://docs.docker.com/engine/install/ubuntu/):
+
+   ```sh
+   sudo apt update && sudo apt install -y ca-certificates curl
+   sudo install -m 0755 -d /etc/apt/keyrings
+   sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+   sudo chmod a+r /etc/apt/keyrings/docker.asc
+   sudo tee /etc/apt/sources.list.d/docker.sources <<EOF
+   Types: deb
+   URIs: https://download.docker.com/linux/ubuntu
+   Suites: $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")
+   Components: stable
+   Architectures: $(dpkg --print-architecture)
+   Signed-By: /etc/apt/keyrings/docker.asc
+   EOF
+   sudo apt update
+   sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+   sudo usermod -aG docker deploy
+   ```
+
+   Log out and back in so the `docker` group applies, then check `docker --version`.
+
 5. **Firewall.** Allow only SSH, HTTP and HTTPS:
 
    ```sh
@@ -44,7 +65,22 @@ Do this privately in the DigitalOcean console and your own terminal. Creating th
 
    **Docker and UFW:** Docker edits iptables directly, so a container port published with `-p` bypasses UFW. Kamal Proxy intentionally publishes 80 and 443. The PostgreSQL accessory in `config/deploy.yml` deliberately has **no `port:` mapping**, so it is not reachable from outside. Never add one. You can also add a DigitalOcean Cloud Firewall (free) allowing only 22, 80 and 443 as a second layer.
 
-6. **Automatic security updates:** `sudo apt install -y unattended-upgrades && sudo dpkg-reconfigure -plow unattended-upgrades`.
+6. **Automatic updates for the OS and Docker:**
+
+   ```sh
+   sudo apt install -y unattended-upgrades && sudo dpkg-reconfigure -plow unattended-upgrades
+   ```
+
+   By default this only covers Ubuntu security updates. To include Docker packages from Docker's repository, create `/etc/apt/apt.conf.d/52unattended-upgrades-docker`:
+
+   ```
+   Unattended-Upgrade::Origins-Pattern {
+       "origin=Docker";
+   };
+   ```
+
+   Check with `sudo unattended-upgrade --dry-run --debug`. A Docker upgrade restarts the daemon, so expect a brief blip while containers restart.
+
 7. **DNS:** create an `A` record for `wordspeltwrong.io` pointing to the Droplet's IPv4 address. Certificates cannot be issued until it resolves.
 8. **Record the host key** so deployments can verify the server (run from your machine):
 
