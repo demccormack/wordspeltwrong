@@ -140,6 +140,14 @@ RSpec.describe "Landing page", type: :system do
     click_button "✨ Align me with the organisation ✨"
 
     expect(page).to have_content("Welcome, Stakeholder")
+    within("article", text: "Organisational Flatness Index") do
+      expect(page).to have_button("Flatten by 1%")
+    end
+    expect(page).to have_css("h2", text: "Recent strategic updates")
+    expect(page).to have_no_css("h2", text: "Flatten the hierarchy")
+    click_link "Crêpe Limit"
+    expect(page).to have_content("The Science of Flatness")
+    click_link "Back to your organisation"
     click_button "My profile"
     expect(page).to have_content("Anonymous Stakeholder")
     expect(page).to have_content("Not quantified")
