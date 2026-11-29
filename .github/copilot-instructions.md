@@ -168,7 +168,7 @@ Keep account-related email separate from marketing consent. No newsletter subscr
 - Inspect the existing code and conventions before editing. Reuse abstractions where they exist; do not prematurely generalise.
 - Keep business logic separate from presentation and persistence where useful. Prefer readable, idiomatic Rails and JavaScript.
 - Write tests alongside functionality. Test user-visible behaviour rather than implementation details where practical.
-- Format JavaScript, JSON and Markdown with Prettier (default options, as configured in `.vscode/settings.json`) and Ruby with RuboCop. Do not hand-format these files in another style, so diffs stay small.
+- Format JavaScript, JSON and Markdown with Prettier (default options, as configured in `.vscode/settings.json`) and Ruby with RuboCop. Do not hand-format these files in another style, so diffs stay small. Node tooling (including `npx prettier`) only works after running `nvm use` in the repository; in a non-interactive shell, run `source ~/.nvm/nvm.sh && nvm use` first.
 - When adding or editing a GitHub Actions workflow, look up and use the latest major version of every action (for example with `gh api repos/<owner>/<action>/releases/latest`) rather than guessing.
 - Squash-merge pull requests by default, unless the maintainer asks for a different merge method.
 - Do not enable auto-merge on a pull request unless the maintainer explicitly asks for it on that PR.

@@ -81,5 +81,6 @@ test:
 production:
   <<: *default
   database: wordspeltwrong_production
+  host: <%= ENV["DATABASE_HOST"] %>
   username: wordspeltwrong
   password: <%= ENV["WORDSPELTWRONG_DATABASE_PASSWORD"] %>

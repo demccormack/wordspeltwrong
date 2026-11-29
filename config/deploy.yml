@@ -1,0 +1,63 @@
+# Kamal deployment configuration. See docs/deployment.md.
+# This file must never contain secret values: reference secret names under
+# `env.secret` and provide the values via the environment (see .kamal/secrets).
+service: wordspeltwrong
+
+image: demccormack/wordspeltwrong
+
+servers:
+  web:
+    # Server address comes from the environment so it is not committed.
+    - <%= ENV.fetch("DEPLOY_HOST") %>
+
+ssh:
+  user: deploy
+
+proxy:
+  ssl: true
+  host: wordspeltwrong.io
+  app_port: 3000
+  healthcheck:
+    path: /up
+    interval: 3
+    timeout: 5
+
+registry:
+  server: ghcr.io
+  username: demccormack
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+
+env:
+  clear:
+    RAILS_LOG_LEVEL: info
+    # Docker network hostname of the PostgreSQL accessory.
+    DATABASE_HOST: wordspeltwrong-db
+  secret:
+    - RAILS_MASTER_KEY
+    - WORDSPELTWRONG_DATABASE_PASSWORD
+
+# Images are built by GitHub Actions on amd64, never on the server.
+builder:
+  arch: amd64
+  cache:
+    type: registry
+    options: mode=max
+
+# PostgreSQL runs on the same host. It has no `port` mapping, so it is only
+# reachable from other containers on the Kamal Docker network, never from the
+# internet (Docker published ports would bypass the host firewall).
+accessories:
+  db:
+    # Major version matches local development (18). Postgres 18+ images keep data
+    # in a versioned subdirectory of /var/lib/postgresql, so mount that parent.
+    image: postgres:18
+    host: <%= ENV.fetch("DEPLOY_HOST") %>
+    env:
+      clear:
+        POSTGRES_USER: wordspeltwrong
+        POSTGRES_DB: wordspeltwrong_production
+      secret:
+        - POSTGRES_PASSWORD
+    directories:
+      - data:/var/lib/postgresql

@@ -26,6 +26,9 @@
 
 /public/assets
 
+# Ignore environment-specific Kamal secrets files (only the variable-name-only .kamal/secrets is committed).
+/.kamal/secrets.*
+
 # Ignore master key for decrypting credentials and more.
 /config/master.key
 
