@@ -115,21 +115,27 @@ Rollback starts the previous container (kept on the server) and switches traffic
 - **Persistent storage:** the host directory `/home/deploy/wordspeltwrong-db/data` (Kamal accessory `db`). Deployments never recreate it; only `bin/kamal accessory remove db` would.
 - **Upgrading PostgreSQL major versions** requires a dump and restore; don't just change the image tag.
 
-**Back up (manual):**
+**Back up (manual).** Run from your own machine, with `<droplet-ip>` replaced by the server address. The dump is streamed over SSH, so it never lands on the Droplet:
 
 ```sh
-bin/kamal accessory exec db --reuse \
-  "pg_dump -U wordspeltwrong -Fc wordspeltwrong_production" > backup.dump
+ssh deploy@<droplet-ip> \
+  "docker exec wordspeltwrong-db pg_dump -U wordspeltwrong -Fc wordspeltwrong_production" \
+  > backup.dump
+pg_restore --list backup.dump | head   # sanity check the archive
 ```
 
-(`--reuse` runs inside the running container; check `bin/kamal accessory exec --help` for your Kamal version.) Store backups outside the repository and off the Droplet.
+Store backups outside the repository and off the Droplet. (Avoid `kamal accessory exec` for dumps: its own output can be mixed into the file.)
 
-**Restore into an empty database:**
+**Test a restore into a scratch database** (safe; production is untouched). Do this after any change to the backup procedure:
 
 ```sh
-bin/kamal accessory exec db --reuse \
-  "pg_restore -U wordspeltwrong -d wordspeltwrong_production --clean --if-exists" < backup.dump
+ssh deploy@<droplet-ip> "docker exec wordspeltwrong-db createdb -U wordspeltwrong restore_test"
+ssh deploy@<droplet-ip> "docker exec -i wordspeltwrong-db pg_restore -U wordspeltwrong -d restore_test --no-owner" < backup.dump
+ssh deploy@<droplet-ip> "docker exec wordspeltwrong-db psql -U wordspeltwrong -d restore_test -c 'select count(*) from schema_migrations;'"
+ssh deploy@<droplet-ip> "docker exec wordspeltwrong-db dropdb -U wordspeltwrong restore_test"
 ```
+
+**Restore into production** (disaster recovery): follow the same `pg_restore` command with `-d wordspeltwrong_production --clean --if-exists` instead of the scratch database. Consider stopping the app first with `bin/kamal app stop`, then start it again with `bin/kamal app boot`.
 
 **Before storing valuable user data**, set up automated off-site backups (for example a nightly `pg_dump` to DigitalOcean Spaces or other object storage) and perform a verified restore into a scratch database. The application currently stores user state in the browser, so this is not yet required.
 
