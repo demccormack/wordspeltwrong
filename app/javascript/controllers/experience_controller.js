@@ -374,7 +374,7 @@ export default class extends Controller {
     const achievements = this.state.achievements
       .map((key) => ACHIEVEMENTS[key])
       .filter(Boolean);
-    this.achievementCountTarget.textContent = `${achievements.length} earned`;
+    this.achievementCountTarget.textContent = String(achievements.length);
     achievements.forEach(({ name, detail }) => {
       const item = document.createElement("article");
       item.className = "achievement";
