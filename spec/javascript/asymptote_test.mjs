@@ -13,7 +13,7 @@ import {
   figurePoints,
 } from "../../app/javascript/lib/flatness_figures.js";
 import { CREPE_LIMIT, flatness } from "../../app/javascript/lib/flatness.js";
-import { buildAssets } from "../../script/generate_brand_assets.mjs";
+import { buildAssets } from "../../script/generate_assets.mjs";
 
 const invert = (y) =>
   CREPE_LIMIT -
@@ -73,9 +73,10 @@ test("progressive plotting extends the same curve over time", () => {
 
 test("generated assets are up to date with the generation script", () => {
   for (const [file, content] of Object.entries(buildAssets()))
-    assert.equal(
-      readFileSync(new URL(`../../${file}`, import.meta.url), "utf8"),
-      content,
-      `${file} is stale; run node script/generate_brand_assets.mjs`,
+    assert.ok(
+      Buffer.from(content).equals(
+        readFileSync(new URL(`../../${file}`, import.meta.url)),
+      ),
+      `${file} is stale; run node script/generate_assets.mjs`,
     );
 });
