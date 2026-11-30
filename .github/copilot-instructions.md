@@ -170,6 +170,7 @@ Keep account-related email separate from marketing consent. No newsletter subscr
 - Write tests alongside functionality. Test user-visible behaviour rather than implementation details where practical.
 - Format JavaScript, JSON and Markdown with Prettier (default options, as configured in `.vscode/settings.json`) and Ruby with RuboCop. Do not hand-format these files in another style, so diffs stay small. Node tooling (including `npx prettier`) only works after running `nvm use` in the repository; in a non-interactive shell, run `source ~/.nvm/nvm.sh && nvm use` first.
 - When adding or editing a GitHub Actions workflow, look up and use the latest major version of every action (for example with `gh api repos/<owner>/<action>/releases/latest`) rather than guessing.
+- Name branches `<type>/<issue-number>-<short-kebab-description>`, for example `feat/33-dark-mode`. Use `feat`, `fix`, `docs`, `chore`, `refactor` or `test` as the type. Omit the number only when there is no related issue.
 - Squash-merge pull requests by default, unless the maintainer asks for a different merge method.
 - Do not enable auto-merge on a pull request unless the maintainer explicitly asks for it on that PR.
 - Run relevant tests and lint checks before declaring work complete. Report what was actually run, failures, blockers and assumptions.

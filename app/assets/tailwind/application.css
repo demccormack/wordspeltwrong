@@ -1,8 +1,12 @@
 @import "tailwindcss";
 
+/* The theme is set on <html data-theme> by lib/theme.js (system setting unless chosen). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /* Visual tokens */
 @theme {
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-surface: #ffffff;
   --color-brand-50: #f5f3ff;
   --color-brand-100: #ede9fe;
   --color-brand-500: #8b5cf6;
@@ -29,15 +33,58 @@
   @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer;
 }
 
+/* Dark palette: remaps tokens so most utilities adapt without per-element variants. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-surface: #221d3a;
+  --color-brand-50: #1a1530;
+  --color-brand-100: #3b3163;
+  --color-slate-500: #a8a3c4;
+  --color-slate-600: #c9c5de;
+  --color-slate-900: #f1eefc;
+  --shadow-glow: 0 10px 40px -10px rgb(139 92 246 / 0.35);
+
+  /* brand-700 is also a gradient background behind white text, so only recolour it as text. */
+  .text-brand-700 {
+    color: #c4b5fd;
+  }
+
+  .text-flat-500 {
+    color: var(--color-flat-400);
+  }
+
+  /* Chart marks use presentation attributes, so they are recoloured here. */
+  svg [stroke="#6d28d9"] { stroke: #a78bfa; }
+  svg [stroke="#64748b"] { stroke: #94a3b8; }
+  svg [stroke="#c2410c"] { stroke: #fb923c; }
+  svg [fill="#475569"] { fill: #cbd5e1; }
+  svg [fill="#9a3412"] { fill: #fdba74; }
+}
+
+:root {
+  color-scheme: light;
+}
+
+.theme-toggle {
+  @apply inline-flex size-10 items-center justify-center rounded-full border border-brand-100 bg-surface text-brand-700 transition hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer;
+}
+.theme-icon-moon,
+[data-theme="dark"] .theme-icon-sun {
+  display: none;
+}
+[data-theme="dark"] .theme-icon-moon {
+  display: block;
+}
+
 @layer components {
   .btn-primary {
     @apply btn bg-linear-to-r from-brand-600 via-brand-500 to-flat-500 text-white shadow-glow hover:brightness-110 active:scale-95;
   }
   .btn-secondary {
-    @apply btn border border-brand-100 bg-white text-brand-700 hover:bg-brand-50;
+    @apply btn border border-brand-100 bg-surface text-brand-700 hover:bg-brand-50;
   }
   .card {
-    @apply rounded-2xl border border-brand-100 bg-white p-6 shadow-sm;
+    @apply rounded-2xl border border-brand-100 bg-surface p-6 shadow-sm;
   }
   .notification {
     @apply flex items-start gap-3 rounded-xl border border-brand-100 bg-brand-50 p-4 text-brand-700 animate-pop;

@@ -204,7 +204,7 @@ RSpec.describe "Landing page", type: :system do
   end
 
   it "still initialises when browser storage is inaccessible" do
-    page.driver.browser.execute_cdp(
+    script = page.driver.browser.execute_cdp(
       "Page.addScriptToEvaluateOnNewDocument",
       source: "Object.defineProperty(window, 'localStorage', { get() { throw new Error('denied'); } });"
     )
@@ -212,5 +212,35 @@ RSpec.describe "Landing page", type: :system do
 
     expect(page).to have_css("[data-experience-state='new']")
     expect(page).to have_button("✨ Get started ✨")
+  ensure
+    page.driver.browser.execute_cdp("Page.removeScriptToEvaluateOnNewDocument", identifier: script["identifier"]) if script
+  end
+
+  describe "dark mode" do
+    it "follows the system setting until the visitor chooses" do
+      page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "dark" } ])
+      visit root_path
+      expect(page).to have_css("html[data-theme='dark']")
+      expect(page).to have_button("Switch to light mode")
+
+      click_button "Switch to light mode"
+      expect(page).to have_css("html[data-theme='light']")
+      page.refresh
+      expect(page).to have_css("html[data-theme='light']")
+      expect(page).to have_button("Switch to dark mode")
+
+      click_button "Switch to dark mode"
+      expect(page).to have_css("html[data-theme='dark']")
+    end
+
+    it "uses light mode by default and keeps the choice" do
+      page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "light" } ])
+      visit root_path
+      expect(page).to have_css("html[data-theme='light']")
+
+      click_button "Switch to dark mode"
+      page.refresh
+      expect(page).to have_css("html[data-theme='dark']")
+    end
   end
 end
