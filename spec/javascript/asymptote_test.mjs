@@ -13,7 +13,7 @@ import {
   figurePoints,
 } from "../../app/javascript/lib/flatness_figures.js";
 import { CREPE_LIMIT, flatness } from "../../app/javascript/lib/flatness.js";
-import { PNG_ICONS, buildAssets } from "../../script/generate_brand_assets.mjs";
+import { buildAssets } from "../../script/generate_brand_assets.mjs";
 
 const invert = (y) =>
   CREPE_LIMIT -
@@ -73,18 +73,10 @@ test("progressive plotting extends the same curve over time", () => {
 
 test("generated assets are up to date with the generation script", () => {
   for (const [file, content] of Object.entries(buildAssets()))
-    assert.equal(
-      readFileSync(new URL(`../../${file}`, import.meta.url), "utf8"),
-      content,
+    assert.ok(
+      Buffer.from(content).equals(
+        readFileSync(new URL(`../../${file}`, import.meta.url)),
+      ),
       `${file} is stale; run node script/generate_brand_assets.mjs`,
     );
-});
-
-test("PNG icons exist at their declared sizes", () => {
-  for (const [file, { size }] of Object.entries(PNG_ICONS)) {
-    const png = readFileSync(new URL(`../../${file}`, import.meta.url));
-    assert.equal(png.subarray(1, 4).toString(), "PNG", file);
-    assert.equal(png.readUInt32BE(16), size, `${file} width`);
-    assert.equal(png.readUInt32BE(20), size, `${file} height`);
-  }
 });

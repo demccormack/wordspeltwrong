@@ -1,5 +1,6 @@
 // Regenerates The Asymptote brand assets and flatness figures from the organisational flatness
-// function. Usage: node script/generate_brand_assets.mjs [--check | --png]
+// function. Usage: node script/generate_brand_assets.mjs [--check]
+import { Resvg } from "@resvg/resvg-js";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -104,7 +105,7 @@ export const PNG_ICONS = {
   },
 };
 
-export function buildAssets() {
+export function buildTextAssets() {
   return {
     "app/views/pages/_flatness_approach_annotations.html.erb":
       approachAnnotations(),
@@ -139,33 +140,26 @@ export function buildAssets() {
   };
 }
 
-async function writePngs() {
-  const { Resvg } = await import("@resvg/resvg-js");
-  const assets = buildAssets();
-  for (const [file, icon] of Object.entries(PNG_ICONS)) {
-    const source = icon.svg ?? assets["public/icon.svg"];
-    const png = new Resvg(source, {
-      fitTo: { mode: "width", value: icon.size },
-    })
-      .render()
-      .asPng();
-    writeFileSync(resolve(root, file), png);
-    console.log(`Wrote ${file}`);
-  }
+const renderPng = (source, width) =>
+  new Resvg(source, { fitTo: { mode: "width", value: width } })
+    .render()
+    .asPng();
+
+// Text assets as strings and PNG icons as Buffers, keyed by repository path.
+export function buildAssets() {
+  const assets = buildTextAssets();
+  for (const [file, icon] of Object.entries(PNG_ICONS))
+    assets[file] = renderPng(icon.svg ?? assets["public/icon.svg"], icon.size);
+  return assets;
 }
 
-if (
-  process.argv[1] === fileURLToPath(import.meta.url) &&
-  process.argv.includes("--png")
-) {
-  await writePngs();
-} else if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const check = process.argv.includes("--check");
   let stale = false;
   for (const [file, content] of Object.entries(buildAssets())) {
     const path = resolve(root, file);
     if (check) {
-      if (readFileSync(path, "utf8") !== content) {
+      if (!Buffer.from(content).equals(readFileSync(path))) {
         console.error(`${file} is out of date`);
         stale = true;
       }
