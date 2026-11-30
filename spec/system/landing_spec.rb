@@ -95,6 +95,33 @@ RSpec.describe "Landing page", type: :system do
     expect(page).to have_content("131 events", count: 1)
   end
 
+  it "offers installation from the second deliberate flattening until dismissed" do
+    visit root_path
+    click_button "✨ Get started ✨"
+    click_button "Continue anonymously"
+    3.times { click_button "Continue →" }
+    click_button "✨ Align me with the organisation ✨"
+    click_button "Flatten by 1%"
+
+    page.execute_script("window.dispatchEvent(new Event('beforeinstallprompt', { cancelable: true }))")
+    expect(page).to have_no_button("Install")
+
+    page.execute_script(<<~JS)
+      const state = JSON.parse(localStorage.getItem('wordspeltwrong.visitor'));
+      state.progress.flattenings.unshift({ at: '2020-01-01T12:00:00.000Z', day: '2020-01-01' });
+      localStorage.setItem('wordspeltwrong.visitor', JSON.stringify(state));
+    JS
+    page.refresh
+    page.execute_script("window.dispatchEvent(new Event('beforeinstallprompt', { cancelable: true }))")
+    expect(page).to have_button("Install")
+
+    click_button "Not now"
+    expect(page).to have_no_button("Install")
+    page.refresh
+    page.execute_script("window.dispatchEvent(new Event('beforeinstallprompt', { cancelable: true }))")
+    expect(page).to have_no_button("Install")
+  end
+
   it "keeps progress and resets in sync across open tabs" do
     visit root_path
     click_button "✨ Get started ✨"

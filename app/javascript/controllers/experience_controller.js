@@ -11,6 +11,14 @@ import {
   localDay,
   recentHistory,
 } from "lib/flatness";
+import {
+  installAvailable,
+  installPromptDue,
+  isStandalone,
+  needsManualInstall,
+  onInstallChange,
+  promptInstall,
+} from "lib/install_prompt";
 
 const ACHIEVEMENTS = {
   "founding-stakeholder": {
@@ -65,6 +73,9 @@ export default class extends Controller {
     "questionProgressFill",
     "welcomeName",
     "questionContinue",
+    "installBanner",
+    "installMessage",
+    "installButton",
   ];
 
   connect() {
@@ -79,6 +90,9 @@ export default class extends Controller {
         this.syncFromStorage();
     };
     window.addEventListener("storage", this.storageListener);
+    this.stopInstallListener = onInstallChange(() => {
+      if (this.state.onboardingComplete) this.renderInstallPrompt();
+    });
   }
 
   initialise() {
@@ -109,6 +123,7 @@ export default class extends Controller {
     window.clearTimeout(this.revealTimer);
     window.clearInterval(this.refreshTimer);
     window.removeEventListener("storage", this.storageListener);
+    this.stopInstallListener?.();
   }
 
   start() {
@@ -223,6 +238,17 @@ export default class extends Controller {
     this.element.dispatchEvent(
       new CustomEvent("experience:flattened", { bubbles: true }),
     );
+  }
+
+  async install() {
+    if (await promptInstall()) this.dismissInstall();
+    else this.renderInstallPrompt();
+  }
+
+  dismissInstall() {
+    this.state.preferences.installPromptDismissed = true;
+    this.persistState();
+    this.renderInstallPrompt();
   }
 
   showDashboard() {
@@ -358,6 +384,7 @@ export default class extends Controller {
       item.append(icon, copy);
       this.notificationsTarget.append(item);
     });
+    this.renderInstallPrompt();
     this.achievementsTarget.replaceChildren();
     const achievements = this.state.achievements
       .map((key) => ACHIEVEMENTS[key])
@@ -376,6 +403,20 @@ export default class extends Controller {
       item.append(title, description);
       this.achievementsTarget.append(item);
     });
+  }
+
+  renderInstallPrompt() {
+    const manual = needsManualInstall();
+    const show =
+      installPromptDue(this.state) &&
+      !isStandalone() &&
+      (installAvailable() || manual);
+    this.installBannerTarget.hidden = !show;
+    if (!show) return;
+    this.installButtonTarget.hidden = !installAvailable();
+    this.installMessageTarget.textContent = installAvailable()
+      ? "Keep your organisation on your home screen. Install wordspeltwrong.io as an app and stay 1% flatter, even offline."
+      : "Keep your organisation on your home screen: tap Share, then Add to Home Screen.";
   }
 
   renderProfile() {
