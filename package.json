@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Development tooling only; the app uses importmaps.",
   "scripts": {
-    "generate:brand": "node script/generate_brand_assets.mjs"
+    "generate": "node script/generate_assets.mjs"
   },
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2"

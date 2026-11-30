@@ -57,13 +57,13 @@ bin/importmap audit   # JS vulnerabilities
 CI (GitHub Actions) runs these checks on every pull request. The standalone
 flatness tests additionally require Node.
 
-## Brand assets
+## Generated assets
 
 The logo, favicon, preloader mark and Science of Flatness figures are generated from the flatness model. After changing the model or `lib/asymptote.js`, run:
 
 ```sh
 npm install                              # first time only (dev tooling)
-node script/generate_brand_assets.mjs    # SVGs, PNG icons, partials and constants
+node script/generate_assets.mjs    # SVGs, PNG icons, partials and constants
 ```
 
 `--check` verifies every generated file is up to date, including the PNGs. CI installs with `npm ci`, so the renderer version is pinned by `package-lock.json`.

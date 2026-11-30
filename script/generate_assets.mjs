@@ -1,5 +1,5 @@
-// Regenerates The Asymptote brand assets and flatness figures from the organisational flatness
-// function. Usage: node script/generate_brand_assets.mjs [--check]
+// Regenerates the generated assets (brand mark, icons, flatness figures and constants) from the organisational flatness
+// function. Usage: node script/generate_assets.mjs [--check]
 import { Resvg } from "@resvg/resvg-js";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
