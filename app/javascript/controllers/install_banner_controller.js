@@ -33,8 +33,8 @@ export default class extends Controller {
     if (!show) return;
     this.installButtonTarget.hidden = !installAvailable();
     this.messageTarget.textContent = installAvailable()
-      ? "Keep your organisation on your home screen. Install wordspeltwrong.io as an app and stay 1% flatter, even offline."
-      : "Keep your organisation on your home screen: tap Share, then Add to Home Screen.";
+      ? "Flatness at your fingertips. Install the app to your home screen now."
+      : "Flatness at your fingertips. Install the app to your home screen now: tap Share, then Add to Home Screen.";
   }
 
   async install() {
