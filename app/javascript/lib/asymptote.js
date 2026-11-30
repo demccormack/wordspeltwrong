@@ -13,7 +13,7 @@ export const ASYMPTOTE = {
   curveEndX: 52,
   curveBottomY: 52,
   maxCount: 150,
-  nominalDurationMs: 2500,
+  nominalDurationMs: 1000,
   colours: {
     axis: "#6d28d9",
     curve: "#14b8a6",
