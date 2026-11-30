@@ -2,6 +2,10 @@ Rails.application.routes.draw do
   # Health check for load balancers and uptime monitors.
   get "up" => "rails/health#show", as: :rails_health_check
 
+  # PWA: the manifest and service worker make the site installable.
+  get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
+  get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker, defaults: { format: :js }
+
   root "pages#home"
   get "science-of-flatness", to: "pages#science_of_flatness", as: :science_of_flatness
 end

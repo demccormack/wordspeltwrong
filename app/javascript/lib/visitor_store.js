@@ -1,5 +1,5 @@
 export const STORAGE_KEY = "wordspeltwrong.visitor";
-export const CURRENT_VERSION = 2;
+export const CURRENT_VERSION = 3;
 
 const emptyState = (now = new Date()) => ({
   version: CURRENT_VERSION,
@@ -19,7 +19,26 @@ const emptyState = (now = new Date()) => ({
   },
   achievements: [],
   notifications: [],
+  preferences: { installPromptDismissed: false },
 });
+
+// Each entry upgrades state from the version before it, so older progress survives.
+const MIGRATIONS = {
+  3: (state) => ({
+    ...state,
+    version: 3,
+    preferences: { installPromptDismissed: false },
+  }),
+};
+
+const migrate = (state) => {
+  if (!state || !Number.isInteger(state.version)) return state;
+  let current = state;
+  while (current.version < CURRENT_VERSION && MIGRATIONS[current.version + 1]) {
+    current = MIGRATIONS[current.version + 1](current);
+  }
+  return current;
+};
 
 const availableStorage = () => {
   try {
@@ -63,6 +82,8 @@ const validState = (state) =>
   Array.isArray(state.achievements) &&
   state.achievements.length <= 10 &&
   state.achievements.every((achievement) => typeof achievement === "string") &&
+  state.preferences &&
+  typeof state.preferences.installPromptDismissed === "boolean" &&
   Array.isArray(state.notifications) &&
   state.notifications.length <= 4 &&
   state.notifications.every(
@@ -80,7 +101,7 @@ export const VisitorStore = {
     try {
       const raw = storage.getItem(STORAGE_KEY);
       if (!raw) return null;
-      const state = JSON.parse(raw);
+      const state = migrate(JSON.parse(raw));
       if (!validState(state)) {
         storage.removeItem(STORAGE_KEY);
         return null;

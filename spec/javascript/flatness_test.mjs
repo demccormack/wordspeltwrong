@@ -13,6 +13,7 @@ import {
   localDay,
   recentHistory,
 } from "../../app/javascript/lib/flatness.js";
+import { installPromptDue } from "../../app/javascript/lib/install_prompt.js";
 import { VisitorStore } from "../../app/javascript/lib/visitor_store.js";
 
 const start = Date.parse("2026-01-01T12:00:00Z");
@@ -160,4 +161,34 @@ test("visitor state persists, rejects incompatible state and resets", () => {
     throw new Error("storage unavailable");
   };
   assert.equal(VisitorStore.save(VisitorStore.create(new Date(start))), false);
+});
+
+test("migrates version 2 state without losing progress", () => {
+  let saved;
+  globalThis.window = {
+    localStorage: { getItem: () => saved, removeItem: () => (saved = null) },
+  };
+  const old = VisitorStore.create(new Date(start));
+  old.version = 2;
+  old.onboardingComplete = true;
+  old.profile.firstName = "Taylor";
+  delete old.preferences;
+  saved = JSON.stringify(old);
+  const migrated = VisitorStore.load();
+  assert.equal(migrated.version, 3);
+  assert.equal(migrated.profile.firstName, "Taylor");
+  assert.equal(migrated.preferences.installPromptDismissed, false);
+});
+
+test("install prompt is due after two flattenings until dismissed", () => {
+  const state = VisitorStore.create(new Date(start));
+  state.onboardingComplete = true;
+  const flatten = (day) =>
+    state.progress.flattenings.push({ at: `${day}T12:00:00Z`, day });
+  flatten("2026-01-01");
+  assert.equal(installPromptDue(state), false);
+  flatten("2026-01-02");
+  assert.equal(installPromptDue(state), true);
+  state.preferences.installPromptDismissed = true;
+  assert.equal(installPromptDue(state), false);
 });

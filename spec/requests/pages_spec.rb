@@ -25,4 +25,21 @@ RSpec.describe "Pages", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("The Science of Flatness", "Hierarchical Entropy", "Subpancake territory")
   end
+
+  it "links to an installable web app manifest" do
+    get root_path
+    expect(response.body).to include('rel="manifest"')
+
+    get pwa_manifest_path(format: :json)
+    manifest = response.parsed_body
+    expect(response).to have_http_status(:ok)
+    expect(manifest).to include("name" => "wordspeltwrong.io", "display" => "standalone", "start_url" => "/")
+  end
+
+  it "serves a service worker with a fetch handler" do
+    get pwa_service_worker_path
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include('addEventListener("fetch"')
+  end
 end

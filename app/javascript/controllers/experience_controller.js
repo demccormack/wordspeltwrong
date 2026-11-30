@@ -79,6 +79,8 @@ export default class extends Controller {
         this.syncFromStorage();
     };
     window.addEventListener("storage", this.storageListener);
+    this.dismissListener = () => this.syncFromStorage();
+    window.addEventListener("install-banner:dismissed", this.dismissListener);
   }
 
   initialise() {
@@ -109,6 +111,10 @@ export default class extends Controller {
     window.clearTimeout(this.revealTimer);
     window.clearInterval(this.refreshTimer);
     window.removeEventListener("storage", this.storageListener);
+    window.removeEventListener(
+      "install-banner:dismissed",
+      this.dismissListener,
+    );
   }
 
   start() {
@@ -237,6 +243,7 @@ export default class extends Controller {
 
   reset() {
     VisitorStore.reset();
+    this.announceSaved();
     this.state = VisitorStore.create();
     this.storageFailed = false;
     this.flatnessImprovementTarget.textContent = "";
@@ -270,9 +277,14 @@ export default class extends Controller {
     this.state.notifications = this.state.notifications.slice(0, 4);
   }
 
+  announceSaved() {
+    window.dispatchEvent(new CustomEvent("visitor:saved"));
+  }
+
   persistState() {
     if (VisitorStore.save(this.state)) {
       this.storageFailed = false;
+      this.announceSaved();
       return;
     }
     if (!this.storageFailed) {
