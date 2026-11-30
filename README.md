@@ -46,7 +46,7 @@ Environment variables are documented in `.env.example`.
 
 ```sh
 bundle exec rspec     # tests (request + system specs)
-node --test spec/javascript/flatness_test.mjs  # flatness and local persistence
+node --test spec/javascript/*.mjs  # flatness, brand assets and local persistence
 bin/rubocop           # lint (rubocop-rails-omakase)
 npx prettier@3 --check "app/javascript/**/*.js" ".vscode/*.json" "*.md" ".github/**/*.md"  # JS/JSON/Markdown formatting
 bin/brakeman          # security static analysis
@@ -56,6 +56,18 @@ bin/importmap audit   # JS vulnerabilities
 
 CI (GitHub Actions) runs these checks on every pull request. The standalone
 flatness tests additionally require Node.
+
+## Brand assets
+
+The logo, favicon, preloader mark and Science of Flatness figures are generated from the flatness model. After changing the model or `lib/asymptote.js`, run:
+
+```sh
+npm install                                  # first time only (dev tooling)
+node script/generate_brand_assets.mjs        # SVGs, partials and constants
+node script/generate_brand_assets.mjs --png  # PNG icons for iOS and the manifest
+```
+
+`--check` verifies the SVG and partial outputs are up to date; the PNGs need `--png` rerun by hand.
 
 ## Editor
 

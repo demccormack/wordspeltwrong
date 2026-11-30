@@ -41,3 +41,4 @@
 /spec/examples.txt
 /tmp/capybara
 .DS_Store
+/node_modules

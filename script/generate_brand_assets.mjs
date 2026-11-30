@@ -1,5 +1,5 @@
 // Regenerates The Asymptote brand assets and flatness figures from the organisational flatness
-// function. Usage: node script/generate_brand_assets.mjs [--check]
+// function. Usage: node script/generate_brand_assets.mjs [--check | --png]
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -80,6 +80,30 @@ function bothDomainsAnnotations() {
   );
 }
 
+const iconMark =
+  axesMarkup(colours.iconAxis) + curveMarkup(finalPath, colours.iconCurve);
+
+// PNG sources: iOS and maskable icons are full-bleed squares, as the platform
+// applies its own mask. Maskable content is scaled into the 80% safe zone.
+export const PNG_ICONS = {
+  "public/apple-touch-icon.png": {
+    size: 180,
+    svg: svg(
+      `<rect width="${size}" height="${size}" fill="${colours.iconBackground}"/>${iconMark}`,
+      "wordspeltwrong.io",
+    ),
+  },
+  "public/icon-192.png": { size: 192, svg: null },
+  "public/icon-512.png": { size: 512, svg: null },
+  "public/icon-512-maskable.png": {
+    size: 512,
+    svg: svg(
+      `<rect width="${size}" height="${size}" fill="${colours.iconBackground}"/><g transform="translate(${size * 0.1} ${size * 0.1}) scale(0.8)">${iconMark}</g>`,
+      "wordspeltwrong.io",
+    ),
+  },
+};
+
 export function buildAssets() {
   return {
     "app/views/pages/_flatness_approach_annotations.html.erb":
@@ -108,16 +132,34 @@ export function buildAssets() {
       "wordspeltwrong.io",
     ),
     "public/icon.svg": svg(
-      `<rect width="${size}" height="${size}" rx="14" fill="${colours.iconBackground}"/>` +
-        axesMarkup(colours.iconAxis) +
-        curveMarkup(finalPath, colours.iconCurve),
+      `<rect width="${size}" height="${size}" rx="14" fill="${colours.iconBackground}"/>${iconMark}`,
       "wordspeltwrong.io",
     ),
     "app/views/shared/_asymptote_preloader_mark.html.erb": `<svg class="h-full w-full" viewBox="0 0 ${size} ${size}" aria-hidden="true" focusable="false">${axesMarkup(colours.axis)}<path data-preloader-target="curve" d="" fill="none" stroke="${colours.curve}" stroke-width="${ASYMPTOTE.strokeWidth}" stroke-linecap="round" stroke-linejoin="round"/></svg>\n`,
   };
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+async function writePngs() {
+  const { Resvg } = await import("@resvg/resvg-js");
+  const assets = buildAssets();
+  for (const [file, icon] of Object.entries(PNG_ICONS)) {
+    const source = icon.svg ?? assets["public/icon.svg"];
+    const png = new Resvg(source, {
+      fitTo: { mode: "width", value: icon.size },
+    })
+      .render()
+      .asPng();
+    writeFileSync(resolve(root, file), png);
+    console.log(`Wrote ${file}`);
+  }
+}
+
+if (
+  process.argv[1] === fileURLToPath(import.meta.url) &&
+  process.argv.includes("--png")
+) {
+  await writePngs();
+} else if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const check = process.argv.includes("--check");
   let stale = false;
   for (const [file, content] of Object.entries(buildAssets())) {
