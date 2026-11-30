@@ -30,6 +30,8 @@ const PROFILE_DEFAULTS = {
   favouriteWeather: "Open to emergent forecasts",
 };
 
+const MIN_PRELOADER_MS = 1000;
+
 export default class extends Controller {
   static targets = [
     "screen",
@@ -66,15 +68,9 @@ export default class extends Controller {
   ];
 
   connect() {
-    this.state = VisitorStore.load() || VisitorStore.create();
     this.storageFailed = false;
-    if (this.state.onboardingComplete) {
-      this.renderProfile();
-      this.renderDashboard();
-      this.showScreen("dashboard");
-    } else {
-      this.showScreen("welcome");
-    }
+    this.connectedAt = performance.now();
+    this.initialise();
     this.refreshTimer = window.setInterval(() => {
       if (this.state.onboardingComplete) this.syncFromStorage();
     }, 60_000);
@@ -85,7 +81,32 @@ export default class extends Controller {
     window.addEventListener("storage", this.storageListener);
   }
 
+  initialise() {
+    let outcome = "new";
+    try {
+      this.state = VisitorStore.load() || VisitorStore.create();
+      if (this.state.onboardingComplete) {
+        this.renderProfile();
+        this.renderDashboard();
+        this.showScreen("dashboard");
+        outcome = "returning";
+      }
+    } catch {
+      this.state = VisitorStore.create();
+    }
+    if (outcome === "new") this.showScreen("welcome");
+    // Keep the preloader visible long enough to be seen as part of the experience.
+    const remaining = Math.max(
+      0,
+      MIN_PRELOADER_MS - (performance.now() - this.connectedAt),
+    );
+    this.revealTimer = window.setTimeout(() => {
+      this.element.dataset.experienceState = outcome;
+    }, remaining);
+  }
+
   disconnect() {
+    window.clearTimeout(this.revealTimer);
     window.clearInterval(this.refreshTimer);
     window.removeEventListener("storage", this.storageListener);
   }

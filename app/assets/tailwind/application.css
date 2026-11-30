@@ -49,6 +49,11 @@
   }
 }
 
+[data-experience-state="initialising"] [data-experience-target="screen"],
+[data-experience-state]:not([data-experience-state="initialising"]) [data-preloader] {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

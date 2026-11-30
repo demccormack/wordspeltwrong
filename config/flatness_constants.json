@@ -1,0 +1,5 @@
+{
+  "limit": "1,000",
+  "decay": "0.99",
+  "initialThickness": "270"
+}

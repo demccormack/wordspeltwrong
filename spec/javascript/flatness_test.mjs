@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   ENTROPY_INTERVAL,
+  SUBPANCAKE_THRESHOLD,
   canFlatten,
   classification,
   effectiveCount,
@@ -39,6 +40,40 @@ test("asymptotic flatness and unbounded dysfunction", () => {
   assert.match(formatFlatness(10000), /^1,000 − /);
   assert.match(formatFlatness(-100000), /^−/);
   assert.match(formatImprovement(100000), /10\^/);
+});
+
+test("an absurdly high count approaches but stays below the Crêpe Limit", () => {
+  const value = flatness(1_000_000);
+  // Residual thickness (270 × 0.99^1,000,000) is far below double precision,
+  // so the value is the largest representable step below 1,000.
+  assert.equal(value, 999.9999999999998863);
+  assert.ok(value < 1000);
+  assert.equal(1000 - value, 512 * Number.EPSILON);
+});
+
+test("a century without deliberate flattening is deeply subpancake", () => {
+  const state = {
+    establishedAt: "1926-01-01T00:00:00Z",
+    flattenings: [],
+    observedEntropy: 0,
+    meetingsAvoided: 0,
+  };
+  const count = effectiveCount(state, Date.parse("2026-01-01T00:00:00Z"));
+  // 36,525 days = 5,217 complete weeks of Hierarchical Entropy.
+  assert.equal(count, -5217);
+  // 1000 − 270 × 0.99^−5217, evaluated independently to 60 digits.
+  const expected = -1.5942394391665978e25;
+  assert.ok(Math.abs(flatness(count) - expected) / Math.abs(expected) < 1e-12);
+  assert.equal(classification(count), "Loaf");
+});
+
+test("subpancake territory begins at zero, where the pancake bands end", () => {
+  assert.equal(SUBPANCAKE_THRESHOLD, 0);
+  // flatness(−130) ≈ 2.79 mPc; flatness(−131) ≈ −7.29 mPc.
+  assert.equal(classification(-130), "American pancake");
+  assert.equal(classification(-131), "Ciabatta");
+  assert.ok(flatness(-130) >= SUBPANCAKE_THRESHOLD);
+  assert.ok(flatness(-131) < SUBPANCAKE_THRESHOLD);
 });
 
 test("entropy is based on establishment and actions reverse it exactly", () => {

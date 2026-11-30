@@ -1,9 +1,11 @@
 export const CREPE_LIMIT = 1000;
-export const INITIAL_FLATNESS = 730;
+export const INITIAL_THICKNESS = 270;
+export const DECAY_FACTOR = 0.99;
+export const INITIAL_FLATNESS = CREPE_LIMIT - INITIAL_THICKNESS;
 export const ENTROPY_INTERVAL = 7 * 24 * 60 * 60 * 1000;
 
-const LOG_DECAY = Math.log(0.99);
-const LOG_INITIAL_THICKNESS = Math.log(270);
+const LOG_DECAY = Math.log(DECAY_FACTOR);
+const LOG_INITIAL_THICKNESS = Math.log(INITIAL_THICKNESS);
 
 export function entropyCount(establishedAt, now = Date.now()) {
   return Math.max(
@@ -54,16 +56,26 @@ export function formatImprovement(count) {
   });
 }
 
+export const CLASSIFICATION_BANDS = [
+  { min: 950, name: "Ultra-thin crêpe" },
+  { min: 800, name: "French crêpe" },
+  { min: 600, name: "British pancake" },
+  { min: 400, name: "Drop scone" },
+  { min: 200, name: "Scotch pancake" },
+  { min: 0, name: "American pancake" },
+  { min: -500, name: "Ciabatta", subpancake: true },
+  { min: -Infinity, name: "Loaf", subpancake: true },
+];
+
+// Flatness below which an organisation leaves pancake territory for bread.
+export const SUBPANCAKE_THRESHOLD =
+  CLASSIFICATION_BANDS[
+    CLASSIFICATION_BANDS.findIndex((band) => band.subpancake) - 1
+  ].min;
+
 export function classification(count) {
   const value = flatness(count);
-  if (value >= 950) return "Ultra-thin crêpe";
-  if (value >= 800) return "French crêpe";
-  if (value >= 600) return "British pancake";
-  if (value >= 400) return "Drop scone";
-  if (value >= 200) return "Scotch pancake";
-  if (value >= 0) return "American pancake";
-  if (value >= -500) return "Ciabatta";
-  return "Loaf";
+  return CLASSIFICATION_BANDS.find((band) => value >= band.min).name;
 }
 
 export function localDay(date = new Date()) {
