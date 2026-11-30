@@ -16,5 +16,8 @@
     "*.css": "tailwindcss"
   },
   "tailwindCSS.experimental.configFile": "app/assets/tailwind/application.css",
-  "emmet.includeLanguages": { "erb": "html" }
+  "emmet.includeLanguages": {
+    "erb": "html"
+  },
+  "cSpell.words": ["flattenings", "subpancake"]
 }
