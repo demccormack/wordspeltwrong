@@ -54,16 +54,20 @@ export function formatImprovement(count) {
   });
 }
 
+export const CLASSIFICATION_BANDS = [
+  { min: 950, name: "Ultra-thin crêpe" },
+  { min: 800, name: "French crêpe" },
+  { min: 600, name: "British pancake" },
+  { min: 400, name: "Drop scone" },
+  { min: 200, name: "Scotch pancake" },
+  { min: 0, name: "American pancake" },
+  { min: -500, name: "Ciabatta" },
+  { min: -Infinity, name: "Loaf" },
+];
+
 export function classification(count) {
   const value = flatness(count);
-  if (value >= 950) return "Ultra-thin crêpe";
-  if (value >= 800) return "French crêpe";
-  if (value >= 600) return "British pancake";
-  if (value >= 400) return "Drop scone";
-  if (value >= 200) return "Scotch pancake";
-  if (value >= 0) return "American pancake";
-  if (value >= -500) return "Ciabatta";
-  return "Loaf";
+  return CLASSIFICATION_BANDS.find((band) => value >= band.min).name;
 }
 
 export function localDay(date = new Date()) {

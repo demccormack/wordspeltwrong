@@ -14,7 +14,11 @@ import {
   FIGURES,
   figurePoints,
 } from "../app/javascript/lib/flatness_figures.js";
-import { CREPE_LIMIT, flatness } from "../app/javascript/lib/flatness.js";
+import {
+  CLASSIFICATION_BANDS,
+  CREPE_LIMIT,
+  flatness,
+} from "../app/javascript/lib/flatness.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const { size, colours } = ASYMPTOTE;
@@ -27,8 +31,20 @@ const svg = (body, label) =>
 const figurePartial = (figure) =>
   `<path d="${curvePath(figurePoints(flatness, CREPE_LIMIT, figure))}" fill="none" stroke="#6d28d9" stroke-width="4"/>\n`;
 
+const formatBound = (value) => value.toLocaleString("en-GB").replace("-", "−");
+
+export function classificationRows() {
+  return CLASSIFICATION_BANDS.map((band, index) => {
+    const range = Number.isFinite(band.min)
+      ? `${formatBound(band.min)}–&lt;${formatBound(index ? CLASSIFICATION_BANDS[index - 1].min : CREPE_LIMIT)}`
+      : `Below ${formatBound(CLASSIFICATION_BANDS[index - 1].min)}`;
+    return `<tr><td class="p-2">${range}</td><td class="p-2">${band.name}</td></tr>\n`;
+  }).join("");
+}
+
 export function buildAssets() {
   return {
+    "app/views/pages/_classification_rows.html.erb": classificationRows(),
     "app/views/pages/_flatness_approach_curve.html.erb": figurePartial(
       FIGURES.approach,
     ),
