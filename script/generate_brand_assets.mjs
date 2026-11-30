@@ -1,4 +1,4 @@
-// Regenerates The Asymptote brand assets from the organisational flatness
+// Regenerates The Asymptote brand assets and flatness figures from the organisational flatness
 // function. Usage: node script/generate_brand_assets.mjs [--check]
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -10,6 +10,10 @@ import {
   curvePath,
   curvePoints,
 } from "../app/javascript/lib/asymptote.js";
+import {
+  FIGURES,
+  figurePoints,
+} from "../app/javascript/lib/flatness_figures.js";
 import { CREPE_LIMIT, flatness } from "../app/javascript/lib/flatness.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -20,8 +24,17 @@ const finalPath = curvePath(
 const svg = (body, label) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" role="img" aria-label="${label}">${body}</svg>\n`;
 
+const figurePartial = (figure) =>
+  `<path d="${curvePath(figurePoints(flatness, CREPE_LIMIT, figure))}" fill="none" stroke="#6d28d9" stroke-width="4"/>\n`;
+
 export function buildAssets() {
   return {
+    "app/views/pages/_flatness_approach_curve.html.erb": figurePartial(
+      FIGURES.approach,
+    ),
+    "app/views/pages/_flatness_both_domains_curve.html.erb": figurePartial(
+      FIGURES.bothDomains,
+    ),
     "app/assets/images/asymptote.svg": svg(
       axesMarkup(colours.axis) + curveMarkup(finalPath, colours.curve),
       "wordspeltwrong.io",

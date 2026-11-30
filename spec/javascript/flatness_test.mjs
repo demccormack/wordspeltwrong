@@ -41,6 +41,31 @@ test("asymptotic flatness and unbounded dysfunction", () => {
   assert.match(formatImprovement(100000), /10\^/);
 });
 
+test("an absurdly high count approaches but stays below the Crêpe Limit", () => {
+  const value = flatness(1_000_000);
+  // Residual thickness (270 × 0.99^1,000,000) is far below double precision,
+  // so the value is the largest representable step below 1,000.
+  assert.equal(value, 999.9999999999998863);
+  assert.ok(value < 1000);
+  assert.equal(1000 - value, 512 * Number.EPSILON);
+});
+
+test("a century without deliberate flattening is deeply subpancake", () => {
+  const state = {
+    establishedAt: "1926-01-01T00:00:00Z",
+    flattenings: [],
+    observedEntropy: 0,
+    meetingsAvoided: 0,
+  };
+  const count = effectiveCount(state, Date.parse("2026-01-01T00:00:00Z"));
+  // 36,525 days = 5,217 complete weeks of Hierarchical Entropy.
+  assert.equal(count, -5217);
+  // 1000 − 270 × 0.99^−5217, evaluated independently to 60 digits.
+  const expected = -1.5942394391665978e25;
+  assert.ok(Math.abs(flatness(count) - expected) / Math.abs(expected) < 1e-12);
+  assert.equal(classification(count), "Loaf");
+});
+
 test("entropy is based on establishment and actions reverse it exactly", () => {
   const state = progress();
   assert.equal(
