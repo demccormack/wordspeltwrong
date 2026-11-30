@@ -49,6 +49,11 @@
     color: #c4b5fd;
   }
 
+  .notification,
+  .achievement {
+    color: #ede9fe;
+  }
+
   .text-flat-500 {
     color: var(--color-flat-400);
   }
@@ -88,6 +93,9 @@
   }
   .notification {
     @apply flex items-start gap-3 rounded-xl border border-brand-100 bg-brand-50 p-4 text-brand-700 animate-pop;
+  }
+  .achievement {
+    @apply rounded-xl border border-brand-100 bg-brand-50 p-4 text-brand-700 animate-pop;
   }
   .gradient-text {
     @apply bg-linear-to-r from-brand-600 via-flat-500 to-brand-600 bg-clip-text text-transparent;

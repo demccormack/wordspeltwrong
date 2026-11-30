@@ -377,13 +377,12 @@ export default class extends Controller {
     this.achievementCountTarget.textContent = `${achievements.length} earned`;
     achievements.forEach(({ name, detail }) => {
       const item = document.createElement("article");
-      item.className =
-        "rounded-xl border border-sparkle/40 bg-amber-50 p-4 animate-pop";
+      item.className = "achievement";
       const title = document.createElement("h3");
-      title.className = "font-bold text-amber-800";
+      title.className = "font-bold";
       title.textContent = `🏅 ${name}`;
       const description = document.createElement("p");
-      description.className = "mt-1 text-sm text-amber-900/80";
+      description.className = "mt-1 text-sm";
       description.textContent = detail;
       item.append(title, description);
       this.achievementsTarget.append(item);
