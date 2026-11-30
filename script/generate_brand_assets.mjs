@@ -34,12 +34,16 @@ const figurePartial = (figure) =>
 const formatBound = (value) => value.toLocaleString("en-GB").replace("-", "−");
 
 export function classificationRows() {
-  return CLASSIFICATION_BANDS.map((band, index) => {
-    const range = Number.isFinite(band.min)
-      ? `${formatBound(band.min)}–&lt;${formatBound(index ? CLASSIFICATION_BANDS[index - 1].min : CREPE_LIMIT)}`
-      : `Below ${formatBound(CLASSIFICATION_BANDS[index - 1].min)}`;
-    return `<tr><td class="p-2">${range}</td><td class="p-2">${band.name}</td></tr>\n`;
-  }).join("");
+  const limitRow = `<tr><td class="p-2">${formatBound(CREPE_LIMIT)}</td><td class="p-2">Theoretical perfect pancake (unattainable)</td></tr>\n`;
+  return (
+    limitRow +
+    CLASSIFICATION_BANDS.map((band, index) => {
+      const range = Number.isFinite(band.min)
+        ? `${formatBound(band.min)}–&lt;${formatBound(index ? CLASSIFICATION_BANDS[index - 1].min : CREPE_LIMIT)}`
+        : `Below ${formatBound(CLASSIFICATION_BANDS[index - 1].min)}`;
+      return `<tr><td class="p-2">${range}</td><td class="p-2">${band.name}</td></tr>\n`;
+    }).join("")
+  );
 }
 
 export function buildAssets() {
