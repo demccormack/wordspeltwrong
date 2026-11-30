@@ -17,17 +17,15 @@
   <section class="card space-y-4">
     <h2 class="text-2xl font-bold">Asymptotic flattening</h2>
     <p>Organisational flatness is measured in millipancakes (mPc). After you joined wordspeltwrong, our People Team carried out a comprehensive assessment of your organisation to establish its initial hierarchical thickness, <em>T</em><sub>0</sub>. Each deliberate operation eliminates 1% of the residual hierarchical thickness: the distance from the current index to the Crêpe Limit.</p>
-    <p class="overflow-x-auto rounded-xl bg-brand-50 p-4 font-mono text-sm">flatness = 1,000 − <em>T</em><sub>0</sub> × 0.99<sup>deliberate flattenings − entropy events</sup></p>
+    <p class="overflow-x-auto rounded-xl bg-brand-50 p-4 font-mono text-sm">flatness = <%= flatness_constant(:limit) %> − <em>T</em><sub>0</sub> × <%= flatness_constant(:decay) %><sup>deliberate flattenings − entropy events</sup></p>
     <p>Under <strong>Pascal's Pancake Principle</strong>, each operation removes the same proportion of a progressively smaller residual thickness. The absolute improvement therefore diminishes even as our commitment remains constant.</p>
     <figure>
       <svg viewBox="0 0 600 230" role="img" aria-labelledby="approach-title approach-desc" class="w-full">
         <title id="approach-title">Approaching the Crêpe Limit</title>
-        <desc id="approach-desc">The flatness curve rises from the assessed starting point towards, but never reaches, 1,000 mPc as effective flattenings increase.</desc>
+        <desc id="approach-desc">The flatness curve rises from the assessed starting point towards, but never reaches, <%= flatness_constant(:limit) %> mPc as effective flattenings increase.</desc>
         <path d="M70 20V180H570" fill="none" stroke="#64748b" stroke-width="2"/>
-        <path d="M70 30H570" stroke="#c2410c" stroke-dasharray="6 5"/>
+        <%= render "pages/flatness_approach_annotations" %>
         <%= render "pages/flatness_approach_curve" %>
-        <text x="75" y="24" font-size="13" fill="#9a3412">Crêpe Limit: 1,000 mPc</text>
-        <text x="40" y="169" font-size="13" fill="#475569">T₀</text>
         <text x="300" y="215" text-anchor="middle" font-size="13" fill="#475569">Effective flattening count →</text>
       </svg>
       <figcaption class="text-sm text-slate-500">Figure 1. Asymptotic approach to the Crêpe Limit.</figcaption>
@@ -37,7 +35,7 @@
   <section class="card space-y-4">
     <h2 class="text-2xl font-bold">The Crêpe Limit</h2>
     <p>The Crêpe Limit represents the theoretical state of an organisation possessing no residual hierarchical thickness. Whilst mathematically approachable, it remains unattainable, necessitating a permanent commitment to continuous flattening.</p>
-    <p>It is a fundamental constant in Applied Pancake Dynamics: <strong>1,000 mPc</strong>.</p>
+    <p>It is a fundamental constant in Applied Pancake Dynamics: <strong><%= flatness_constant(:limit) %> mPc</strong>.</p>
   </section>
 
   <section class="card space-y-4">
@@ -63,16 +61,14 @@
   <section class="card space-y-4">
     <h2 class="text-2xl font-bold">The Principle of Unbounded Dysfunction</h2>
     <p>Whilst organisational perfection is bounded by the Crêpe Limit, organisational dysfunction is subject to no equivalent constraint. Research in Applied Pancake Dynamics indicates that there is no theoretical limit to the number of unnecessary management layers an organisation may develop.</p>
-    <p>As the effective count approaches positive infinity, flatness approaches 1,000 mPc; as it approaches negative infinity, flatness approaches negative infinity. Consequently, whilst absolute flatness remains unattainable, there is always scope for an organisation to become worse.</p>
+    <p>As the effective count approaches positive infinity, flatness approaches <%= flatness_constant(:limit) %> mPc; as it approaches negative infinity, flatness approaches negative infinity. Consequently, whilst absolute flatness remains unattainable, there is always scope for an organisation to become worse.</p>
     <figure>
       <svg viewBox="0 0 600 250" role="img" aria-labelledby="dysfunction-title dysfunction-desc" class="w-full">
         <title id="dysfunction-title">The unbounded flatness curve</title>
-        <desc id="dysfunction-desc">The curve extends downwards without limit for negative effective counts and approaches 1,000 mPc for positive counts.</desc>
+        <desc id="dysfunction-desc">The curve extends downwards without limit for negative effective counts and approaches <%= flatness_constant(:limit) %> mPc for positive counts.</desc>
         <path d="M70 20V205H570" fill="none" stroke="#64748b" stroke-width="2"/>
-        <path d="M70 30H570 M70 115H570" stroke="#94a3b8" stroke-dasharray="6 5"/>
+        <%= render "pages/flatness_both_domains_annotations" %>
         <%= render "pages/flatness_both_domains_curve" %>
-        <text x="8" y="34" font-size="13" fill="#475569">1,000</text>
-        <text x="40" y="119" font-size="13" fill="#475569">0</text>
         <text x="80" y="135" font-size="12" fill="#9a3412">Subpancake territory</text>
         <text x="300" y="240" text-anchor="middle" font-size="13" fill="#475569">Negative ← Effective count → Positive</text>
       </svg>

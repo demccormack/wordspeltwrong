@@ -6,6 +6,7 @@ export const FIGURES = {
     countStart: 0,
     countEnd: 400,
     step: 2,
+    axisX: 70,
     xStart: 70,
     xEnd: 570,
     yAtLimit: 30,
@@ -15,12 +16,16 @@ export const FIGURES = {
     countStart: -200,
     countEnd: 300,
     step: 2,
+    axisX: 70,
     xStart: 95,
     xEnd: 570,
     yAtLimit: 30,
     pixelsPerMilliPancake: 0.085,
   },
 };
+
+export const figureY = (flatness, limit, figure, value) =>
+  figure.yAtLimit + (limit - value) * figure.pixelsPerMilliPancake;
 
 export function figurePoints(flatness, limit, figure) {
   const points = [];

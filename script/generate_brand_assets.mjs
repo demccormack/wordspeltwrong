@@ -13,10 +13,13 @@ import {
 import {
   FIGURES,
   figurePoints,
+  figureY,
 } from "../app/javascript/lib/flatness_figures.js";
 import {
   CLASSIFICATION_BANDS,
   CREPE_LIMIT,
+  DECAY_FACTOR,
+  INITIAL_THICKNESS,
   flatness,
 } from "../app/javascript/lib/flatness.js";
 
@@ -46,8 +49,46 @@ export function classificationRows() {
   );
 }
 
+const annotationAttributes = (fill) => `font-size="13" fill="${fill}"`;
+
+function approachAnnotations() {
+  const figure = FIGURES.approach;
+  const limitY = figureY(flatness, CREPE_LIMIT, figure, CREPE_LIMIT);
+  const startY = figureY(flatness, CREPE_LIMIT, figure, flatness(0));
+  return (
+    `<path d="M${figure.axisX} ${limitY}H${figure.xEnd}" stroke="#c2410c" stroke-dasharray="6 5"/>\n` +
+    `<text x="75" y="${limitY - 6}" ${annotationAttributes("#9a3412")}>Crêpe Limit: ${formatBound(CREPE_LIMIT)} mPc</text>\n` +
+    `<text x="40" y="${startY + 4}" ${annotationAttributes("#475569")}>T₀</text>\n`
+  );
+}
+
+function bothDomainsAnnotations() {
+  const figure = FIGURES.bothDomains;
+  const limitY = figureY(flatness, CREPE_LIMIT, figure, CREPE_LIMIT);
+  const zeroY = figureY(flatness, CREPE_LIMIT, figure, 0);
+  return (
+    `<path d="M${figure.axisX} ${limitY}H${figure.xEnd} M${figure.axisX} ${zeroY}H${figure.xEnd}" stroke="#94a3b8" stroke-dasharray="6 5"/>\n` +
+    `<text x="8" y="${limitY + 4}" ${annotationAttributes("#475569")}>${formatBound(CREPE_LIMIT)}</text>\n` +
+    `<text x="40" y="${zeroY + 4}" ${annotationAttributes("#475569")}>0</text>\n`
+  );
+}
+
 export function buildAssets() {
   return {
+    "app/views/pages/_flatness_approach_annotations.html.erb":
+      approachAnnotations(),
+    "app/views/pages/_flatness_both_domains_annotations.html.erb":
+      bothDomainsAnnotations(),
+    "config/flatness_constants.json":
+      JSON.stringify(
+        {
+          limit: formatBound(CREPE_LIMIT),
+          decay: String(DECAY_FACTOR),
+          initialThickness: String(INITIAL_THICKNESS),
+        },
+        null,
+        2,
+      ) + "\n",
     "app/views/pages/_classification_rows.html.erb": classificationRows(),
     "app/views/pages/_flatness_approach_curve.html.erb": figurePartial(
       FIGURES.approach,

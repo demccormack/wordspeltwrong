@@ -1,9 +1,11 @@
 export const CREPE_LIMIT = 1000;
-export const INITIAL_FLATNESS = 730;
+export const INITIAL_THICKNESS = 270;
+export const DECAY_FACTOR = 0.99;
+export const INITIAL_FLATNESS = CREPE_LIMIT - INITIAL_THICKNESS;
 export const ENTROPY_INTERVAL = 7 * 24 * 60 * 60 * 1000;
 
-const LOG_DECAY = Math.log(0.99);
-const LOG_INITIAL_THICKNESS = Math.log(270);
+const LOG_DECAY = Math.log(DECAY_FACTOR);
+const LOG_INITIAL_THICKNESS = Math.log(INITIAL_THICKNESS);
 
 export function entropyCount(establishedAt, now = Date.now()) {
   return Math.max(
