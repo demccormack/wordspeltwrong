@@ -19,6 +19,7 @@ import {
   CLASSIFICATION_BANDS,
   CREPE_LIMIT,
   DECAY_FACTOR,
+  SUBPANCAKE_THRESHOLD,
   INITIAL_THICKNESS,
   flatness,
 } from "../app/javascript/lib/flatness.js";
@@ -65,11 +66,17 @@ function approachAnnotations() {
 function bothDomainsAnnotations() {
   const figure = FIGURES.bothDomains;
   const limitY = figureY(flatness, CREPE_LIMIT, figure, CREPE_LIMIT);
-  const zeroY = figureY(flatness, CREPE_LIMIT, figure, 0);
+  const thresholdY = figureY(
+    flatness,
+    CREPE_LIMIT,
+    figure,
+    SUBPANCAKE_THRESHOLD,
+  );
   return (
-    `<path d="M${figure.axisX} ${limitY}H${figure.xEnd} M${figure.axisX} ${zeroY}H${figure.xEnd}" stroke="#94a3b8" stroke-dasharray="6 5"/>\n` +
+    `<path d="M${figure.axisX} ${limitY}H${figure.xEnd} M${figure.axisX} ${thresholdY}H${figure.xEnd}" stroke="#94a3b8" stroke-dasharray="6 5"/>\n` +
     `<text x="8" y="${limitY + 4}" ${annotationAttributes("#475569")}>${formatBound(CREPE_LIMIT)}</text>\n` +
-    `<text x="40" y="${zeroY + 4}" ${annotationAttributes("#475569")}>0</text>\n`
+    `<text x="40" y="${thresholdY + 4}" ${annotationAttributes("#475569")}>${formatBound(SUBPANCAKE_THRESHOLD)}</text>\n` +
+    `<text x="80" y="${thresholdY + 20}" font-size="12" fill="#9a3412">Subpancake territory</text>\n`
   );
 }
 

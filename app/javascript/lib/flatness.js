@@ -63,9 +63,15 @@ export const CLASSIFICATION_BANDS = [
   { min: 400, name: "Drop scone" },
   { min: 200, name: "Scotch pancake" },
   { min: 0, name: "American pancake" },
-  { min: -500, name: "Ciabatta" },
-  { min: -Infinity, name: "Loaf" },
+  { min: -500, name: "Ciabatta", subpancake: true },
+  { min: -Infinity, name: "Loaf", subpancake: true },
 ];
+
+// Flatness below which an organisation leaves pancake territory for bread.
+export const SUBPANCAKE_THRESHOLD =
+  CLASSIFICATION_BANDS[
+    CLASSIFICATION_BANDS.findIndex((band) => band.subpancake) - 1
+  ].min;
 
 export function classification(count) {
   const value = flatness(count);

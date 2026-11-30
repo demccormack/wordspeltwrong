@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   ENTROPY_INTERVAL,
+  SUBPANCAKE_THRESHOLD,
   canFlatten,
   classification,
   effectiveCount,
@@ -64,6 +65,15 @@ test("a century without deliberate flattening is deeply subpancake", () => {
   const expected = -1.5942394391665978e25;
   assert.ok(Math.abs(flatness(count) - expected) / Math.abs(expected) < 1e-12);
   assert.equal(classification(count), "Loaf");
+});
+
+test("subpancake territory begins at zero, where the pancake bands end", () => {
+  assert.equal(SUBPANCAKE_THRESHOLD, 0);
+  // flatness(−130) ≈ 2.79 mPc; flatness(−131) ≈ −7.29 mPc.
+  assert.equal(classification(-130), "American pancake");
+  assert.equal(classification(-131), "Ciabatta");
+  assert.ok(flatness(-130) >= SUBPANCAKE_THRESHOLD);
+  assert.ok(flatness(-131) < SUBPANCAKE_THRESHOLD);
 });
 
 test("entropy is based on establishment and actions reverse it exactly", () => {
