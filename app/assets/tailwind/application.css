@@ -12,8 +12,10 @@
   --color-brand-500: #8b5cf6;
   --color-brand-600: #7c3aed;
   --color-brand-700: #6d28d9;
+  --color-brand-800: #5b21b6;
   --color-flat-400: #2dd4bf;
   --color-flat-500: #14b8a6;
+  --color-flat-700: #0f766e;
   --color-sparkle: #fbbf24;
   --shadow-glow: 0 10px 40px -10px rgb(124 58 237 / 0.45);
   --animate-pop: pop 0.4s ease-out both;
@@ -83,7 +85,7 @@
 
 @layer components {
   .btn-primary {
-    @apply btn bg-linear-to-r from-brand-600 via-brand-500 to-flat-500 text-white shadow-glow hover:brightness-110 active:scale-95;
+    @apply btn bg-linear-to-r from-brand-600 via-brand-500 to-flat-500 dark:from-brand-800 dark:via-brand-700 dark:to-flat-700 text-white shadow-glow hover:brightness-110 active:scale-95;
   }
   .btn-secondary {
     @apply btn border border-brand-100 bg-surface text-brand-700 hover:bg-brand-50;
