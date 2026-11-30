@@ -13,14 +13,27 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <meta name="theme-color" content="#6d28d9">
+    <meta name="color-scheme" content="light dark">
+    <script>
+      // Runs before first paint to avoid a flash of the wrong theme. Keep in sync with lib/theme.js.
+      (function () {
+        var theme = null;
+        try { theme = localStorage.getItem("wordspeltwrong.theme"); } catch (e) {}
+        if (theme !== "light" && theme !== "dark") {
+          theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.dataset.theme = theme;
+        if (theme === "dark") document.querySelector('meta[name="theme-color"]').content = "#1a1530";
+      })();
+    </script>
     <%= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="min-h-screen bg-linear-to-b from-brand-50 to-white font-sans text-slate-900 antialiased">
-    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:rounded focus:bg-white focus:px-3 focus:py-2">Skip to content</a>
+  <body class="min-h-screen bg-linear-to-b from-brand-50 to-surface font-sans text-slate-900 antialiased">
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:rounded focus:bg-surface focus:px-3 focus:py-2">Skip to content</a>
     <%= render "shared/install_banner" %>
     <%= render "shared/header" %>
     <main id="main" class="mx-auto w-full max-w-5xl px-5 py-10 sm:py-16">
