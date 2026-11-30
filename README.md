@@ -85,3 +85,7 @@ Production runs on a DigitalOcean Droplet, deployed with Kamal from GitHub Actio
 ## Dependency updates
 
 Dependabot opens weekly PRs for gems and GitHub Actions; patch and minor updates auto-merge once required checks pass. Major updates, Ruby, Turbo and Stimulus are reviewed by hand, and Rails only auto-merges patch releases (minor/major upgrades follow the Rails upgrade guide). Vendored importmap packages (e.g. canvas-confetti) are not tracked by Dependabot; a weekly workflow runs `bin/importmap outdated` and opens an issue.
+
+## Licence and contributing
+
+Source-available under the [Elastic License 2.0](LICENSE) (see [docs/licensing.md](docs/licensing.md)). Contributions require the [CLA](CLA.md); see [CONTRIBUTING.md](CONTRIBUTING.md).
