@@ -6,15 +6,32 @@
 
 <h3>Enterprise-grade software for the achievement of absolutely nothing.</h3>
 
+<p>
+Meticulously crafted. Utterly pointless.<br>
+Rich in features. Unburdened by utility.
+</p>
+
+<p>
+<strong>wordspeltwrong.io</strong> explores the intersection between engineering excellence and complete nonsense.
+</p>
+
+<p>
+<strong>Everything works. Nothing needs to.</strong>
+</p>
+
+<p>
+<em>Built with purpose. Without a purpose.</em>
+</p>
+
 <h3><em>✨ 1% flatter every day. ✨</em></h3>
 
 </div>
 
-Rails 8.1 monolith with PostgreSQL, Hotwire (Turbo + Stimulus), Tailwind CSS and importmaps (no Node required).
+Rails 8.1 monolith with PostgreSQL, Hotwire (Turbo + Stimulus), Tailwind CSS and importmaps.
 
 ## Local setup
 
-Requirements: Ruby (see `.ruby-version`) and PostgreSQL running locally.
+Requirements: Ruby (see `.ruby-version`), Node (see `.nvmrc`) and PostgreSQL running locally.
 
 ```sh
 bin/setup      # installs gems, prepares the database, starts the server
@@ -49,6 +66,10 @@ flatness tests additionally require Node.
 - Tokens and component classes (`btn-primary`, `card`, `notification`): `app/assets/tailwind/application.css`
 - Partials: `app/views/components/` (`button`, `card`, `notification`, `celebration`)
 - Confetti: `celebration` Stimulus controller (respects reduced motion)
+
+## Deployment and security
+
+Production runs on a DigitalOcean Droplet, deployed with Kamal from GitHub Actions. See [docs/deployment.md](docs/deployment.md) for provisioning, secrets, deployments, rollbacks and backups. To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## Dependency updates
 
