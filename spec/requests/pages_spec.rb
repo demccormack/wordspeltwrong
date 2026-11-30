@@ -11,6 +11,14 @@ RSpec.describe "Pages", type: :request do
     expect(response.body).to include("Reset local progress")
   end
 
+  it "serves the preloader and starts in the initialising state" do
+    get root_path
+
+    expect(response.body).to include('data-experience-state="initialising"', "data-preloader")
+    expect(response.body).to match(/Approaching readiness…|Converging on operationality…|Establishing sufficient alignment…|Reducing residual unreadiness…|Asymptotically approaching availability…/)
+    expect(response.body).to include("/icon.svg")
+  end
+
   it "serves the science of flatness" do
     get science_of_flatness_path
 

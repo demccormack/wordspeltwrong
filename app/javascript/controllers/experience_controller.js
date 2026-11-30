@@ -66,15 +66,8 @@ export default class extends Controller {
   ];
 
   connect() {
-    this.state = VisitorStore.load() || VisitorStore.create();
     this.storageFailed = false;
-    if (this.state.onboardingComplete) {
-      this.renderProfile();
-      this.renderDashboard();
-      this.showScreen("dashboard");
-    } else {
-      this.showScreen("welcome");
-    }
+    this.initialise();
     this.refreshTimer = window.setInterval(() => {
       if (this.state.onboardingComplete) this.syncFromStorage();
     }, 60_000);
@@ -83,6 +76,23 @@ export default class extends Controller {
         this.syncFromStorage();
     };
     window.addEventListener("storage", this.storageListener);
+  }
+
+  initialise() {
+    try {
+      this.state = VisitorStore.load() || VisitorStore.create();
+      if (this.state.onboardingComplete) {
+        this.renderProfile();
+        this.renderDashboard();
+        this.showScreen("dashboard");
+        this.element.dataset.experienceState = "returning";
+        return;
+      }
+    } catch {
+      this.state = VisitorStore.create();
+    }
+    this.showScreen("welcome");
+    this.element.dataset.experienceState = "new";
   }
 
   disconnect() {

@@ -1,0 +1,12 @@
+<% message = [
+  "Approaching readiness…",
+  "Converging on operationality…",
+  "Establishing sufficient alignment…",
+  "Reducing residual unreadiness…",
+  "Asymptotically approaching availability…"
+].sample %>
+<section data-preloader data-controller="preloader" class="flex min-h-[60vh] flex-col items-center justify-center gap-6" role="status" aria-live="polite">
+  <div class="size-40"><%= render "shared/asymptote_preloader_mark" %></div>
+  <p class="text-lg font-semibold text-brand-700"><%= message %></p>
+  <noscript><style>[data-preloader] { display: none !important; } [data-experience-state] [data-experience-target="screen"][data-experience-screen-name="welcome"] { display: block !important; }</style></noscript>
+</section>

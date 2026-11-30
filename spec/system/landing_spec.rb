@@ -153,4 +153,37 @@ RSpec.describe "Landing page", type: :system do
     expect(page).to have_content("Not quantified")
     expect(page).to have_content("We’ll discover this together")
   end
+
+  it "routes returning visitors straight to the dashboard without showing the landing page" do
+    visit root_path
+    click_button "✨ Get started ✨"
+    click_button "Continue anonymously"
+    3.times { click_button "Continue →" }
+    click_button "✨ Align me with the organisation ✨"
+
+    page.refresh
+    expect(page).to have_css("[data-experience-state='returning']")
+    expect(page).to have_content("Welcome, Stakeholder")
+    expect(page).to have_no_css("[data-preloader]", visible: :visible)
+    expect(page).to have_no_button("✨ Get started ✨")
+  end
+
+  it "presents the landing page once initialised for new visitors" do
+    visit root_path
+
+    expect(page).to have_css("[data-experience-state='new']")
+    expect(page).to have_button("✨ Get started ✨")
+    expect(page).to have_no_css("[data-preloader]", visible: :visible)
+  end
+
+  it "still initialises when browser storage is inaccessible" do
+    page.driver.browser.execute_cdp(
+      "Page.addScriptToEvaluateOnNewDocument",
+      source: "Object.defineProperty(window, 'localStorage', { get() { throw new Error('denied'); } });"
+    )
+    visit root_path
+
+    expect(page).to have_css("[data-experience-state='new']")
+    expect(page).to have_button("✨ Get started ✨")
+  end
 end

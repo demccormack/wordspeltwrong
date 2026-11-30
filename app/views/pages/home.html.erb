@@ -1,5 +1,6 @@
 <% content_for :title, "wordspeltwrong.io | 1% flatter every day" %>
-<div data-controller="experience celebration" data-action="experience:welcome->celebration#fire experience:flattened->celebration#fire">
+<div data-controller="experience celebration" data-experience-state="initialising" data-action="experience:welcome->celebration#fire experience:flattened->celebration#fire">
+  <%= render "shared/preloader" %>
   <section data-experience-target="screen" data-experience-screen-name="welcome" class="py-8 text-center sm:py-12">
     <p class="mb-4 inline-flex rounded-full border border-brand-100 bg-white px-4 py-2 text-sm font-semibold text-brand-700 shadow-sm">
       ✨ Your people-first, people-less platform

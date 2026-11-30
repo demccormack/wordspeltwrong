@@ -1,0 +1,55 @@
+// Regenerates The Asymptote brand assets from the organisational flatness
+// function. Usage: node script/generate_brand_assets.mjs [--check]
+import { readFileSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  ASYMPTOTE,
+  axesMarkup,
+  curveMarkup,
+  curvePath,
+  curvePoints,
+} from "../app/javascript/lib/asymptote.js";
+import { CREPE_LIMIT, flatness } from "../app/javascript/lib/flatness.js";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const { size, colours } = ASYMPTOTE;
+const finalPath = curvePath(
+  curvePoints(flatness, CREPE_LIMIT, ASYMPTOTE.maxCount),
+);
+const svg = (body, label) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" role="img" aria-label="${label}">${body}</svg>\n`;
+
+export function buildAssets() {
+  return {
+    "app/assets/images/asymptote.svg": svg(
+      axesMarkup(colours.axis) + curveMarkup(finalPath, colours.curve),
+      "wordspeltwrong.io",
+    ),
+    "public/icon.svg": svg(
+      `<rect width="${size}" height="${size}" rx="14" fill="${colours.iconBackground}"/>` +
+        axesMarkup(colours.iconAxis) +
+        curveMarkup(finalPath, colours.iconCurve),
+      "wordspeltwrong.io",
+    ),
+    "app/views/shared/_asymptote_preloader_mark.html.erb": `<svg class="h-full w-full" viewBox="0 0 ${size} ${size}" aria-hidden="true" focusable="false">${axesMarkup(colours.axis)}<path data-preloader-target="curve" d="" fill="none" stroke="${colours.curve}" stroke-width="${ASYMPTOTE.strokeWidth}" stroke-linecap="round" stroke-linejoin="round"/></svg>\n`,
+  };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const check = process.argv.includes("--check");
+  let stale = false;
+  for (const [file, content] of Object.entries(buildAssets())) {
+    const path = resolve(root, file);
+    if (check) {
+      if (readFileSync(path, "utf8") !== content) {
+        console.error(`${file} is out of date`);
+        stale = true;
+      }
+    } else {
+      writeFileSync(path, content);
+      console.log(`Wrote ${file}`);
+    }
+  }
+  if (stale) process.exit(1);
+}
