@@ -59,7 +59,7 @@ flatness tests additionally require Node.
 
 ## Generated assets
 
-The logo, favicon, preloader mark and Science of Flatness figures are generated from the flatness model. After changing the model or `lib/asymptote.js`, run:
+The logo, favicon, preloader mark and Science of Flatness figures are generated from the flatness model, the mathematical expression of McCormack's Law of Asymptotic Flattening. After changing the model or `lib/asymptote.js`, run:
 
 ```sh
 npm install                              # first time only (dev tooling)

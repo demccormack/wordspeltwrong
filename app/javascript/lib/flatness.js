@@ -1,3 +1,5 @@
+// McCormack's Law of Asymptotic Flattening: flatness() below is its exact
+// mathematical expression.
 export const CREPE_LIMIT = 1000;
 export const INITIAL_THICKNESS = 270;
 export const DECAY_FACTOR = 0.99;
