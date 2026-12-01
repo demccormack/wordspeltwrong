@@ -23,7 +23,7 @@ RSpec.describe "Pages", type: :request do
     get science_of_flatness_path
 
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include("The Science of Flatness", "Hierarchical Entropy", "Subpancake territory")
+    expect(response.body).to include("The Science of Flatness", "Hierarchical Entropy", "Subpancake territory", "McCormack's Law of Asymptotic Flattening", "Performative Relational Morphology", "Organisational Flattening Theory")
   end
 
   it "links to an installable web app manifest" do

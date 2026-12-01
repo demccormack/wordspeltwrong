@@ -1,6 +1,7 @@
 // Shared plotting configuration for The Asymptote brand mark. The static
 // assets (script/generate_assets.mjs) and the animated preloader both
-// plot the curve from the organisational flatness function via these helpers.
+// plot the curve from the organisational flatness function (McCormack's Law
+// of Asymptotic Flattening) via these helpers.
 export const ASYMPTOTE = {
   size: 64,
   strokeWidth: 4,
