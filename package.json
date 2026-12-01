@@ -1,6 +1,7 @@
 {
   "name": "wordspeltwrong",
   "private": true,
+  "license": "Elastic-2.0",
   "type": "module",
   "description": "Development tooling only; the app uses importmaps.",
   "scripts": {
