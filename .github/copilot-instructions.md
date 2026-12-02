@@ -1,12 +1,17 @@
-# wordspeltwrong.io — Copilot instructions
+# WordSpeltWrong — Copilot instructions
 
 ## Product vision
 
-wordspeltwrong.io is SaaS: **Satire as a Service**.
+WordSpeltWrong is SaaS: **Satire as a Service**.
 
 It is an interactive parody of startup culture, corporate bureaucracy, management jargon, organisational flattening, meaningless KPIs, performative innovation and SaaS engagement mechanics. It should feel like a polished, enthusiastic, genuinely functional SaaS platform whose purpose becomes increasingly questionable the more the user explores it.
 
-The product is the experience itself. Users should discover the joke through interaction rather than through an explanation of the joke. The brand is deliberately spelled `wordspeltwrong.io`, using British English. Do not correct it.
+The product is the experience itself. Users should discover the joke through interaction rather than through an explanation of the joke. The brand is deliberately spelled "spelt", using British English. Do not correct it. Naming conventions:
+
+- Official product name, used in prose and titles: `WordSpeltWrong`
+- Stylised wordmark: lowercase `wordspeltwrong`, with `wordspelt` in the primary brand colour and `wrong` in the secondary brand colour, and no `.io`
+- PWA short name: `SpeltWrong`
+- Domain name: `wordspeltwrong.io`; keep lowercase naming in URLs, repository names and identifiers
 
 Recurring brand line: **1% flatter every day.**
 

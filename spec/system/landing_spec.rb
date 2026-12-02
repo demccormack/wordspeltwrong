@@ -6,7 +6,13 @@ RSpec.describe "Landing page", type: :system do
   it "shows the brand and slogan" do
     visit root_path
 
-    expect(page).to have_link("wordspeltwrong.io")
+    expect(page).to have_title("WordSpeltWrong | 1% flatter every day")
+    expect(page).to have_css("header a[href='/'][aria-label='WordSpeltWrong']", exact_text: "wordspeltwrong")
+    within("header") do
+      expect(page).to have_css(".text-brand-700", exact_text: "wordspelt")
+      expect(page).to have_css(".text-flat-500", exact_text: "wrong")
+      expect(page).to have_no_content(".io")
+    end
     expect(page).to have_content("1% flatter every day.")
     expect(page).to have_button("Celebrate again", count: 0)
     expect(page).to have_button("✨ Get started ✨")

@@ -11,6 +11,20 @@ RSpec.describe "Pages", type: :request do
     expect(response.body).to include("Reset local progress")
   end
 
+  it "uses the product name in browser, application and social sharing metadata" do
+    get root_path
+
+    expect(response.body).to include(
+      "<title>WordSpeltWrong | 1% flatter every day</title>",
+      '<meta name="application-name" content="WordSpeltWrong">',
+      '<meta name="apple-mobile-web-app-title" content="SpeltWrong">',
+      '<meta property="og:site_name" content="WordSpeltWrong">',
+      '<meta property="og:title" content="WordSpeltWrong | 1% flatter every day">',
+      '<meta property="og:image" content="http://www.example.com/icon-512.png">'
+    )
+    expect(response.body).not_to include("wordspeltwrong.io")
+  end
+
   it "serves the preloader and starts in the initialising state" do
     get root_path
 
@@ -33,7 +47,7 @@ RSpec.describe "Pages", type: :request do
     get pwa_manifest_path(format: :json)
     manifest = response.parsed_body
     expect(response).to have_http_status(:ok)
-    expect(manifest).to include("name" => "wordspeltwrong.io", "display" => "standalone", "start_url" => "/")
+    expect(manifest).to include("name" => "WordSpeltWrong", "short_name" => "SpeltWrong", "display" => "standalone", "start_url" => "/")
   end
 
   it "serves a service worker with a fetch handler" do

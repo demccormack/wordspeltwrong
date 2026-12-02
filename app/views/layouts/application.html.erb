@@ -1,10 +1,19 @@
 <!DOCTYPE html>
 <html lang="en-GB" class="scroll-smooth">
   <head>
-    <title><%= content_for(:title) || "wordspeltwrong.io" %></title>
+    <% title = content_for(:title) || "WordSpeltWrong" %>
+    <% description = "WordSpeltWrong: 1% flatter every day." %>
+    <title><%= title %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="description" content="wordspeltwrong.io: 1% flatter every day.">
-    <meta name="application-name" content="wordspeltwrong.io">
+    <%= tag.meta name: "description", content: description %>
+    <meta name="application-name" content="WordSpeltWrong">
+    <meta name="apple-mobile-web-app-title" content="SpeltWrong">
+    <meta property="og:site_name" content="WordSpeltWrong">
+    <meta property="og:type" content="website">
+    <%= tag.meta property: "og:title", content: title %>
+    <%= tag.meta property: "og:description", content: description %>
+    <%= tag.meta property: "og:image", content: "#{request.base_url}/icon-512.png" %>
+    <meta name="twitter:card" content="summary">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 

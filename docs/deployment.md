@@ -1,6 +1,6 @@
 # Deployment
 
-wordspeltwrong.io runs on a single DigitalOcean Droplet, deployed with [Kamal](https://kamal-deploy.org) from GitHub Actions.
+WordSpeltWrong runs on a single DigitalOcean Droplet, deployed with [Kamal](https://kamal-deploy.org) from GitHub Actions.
 
 - **App:** Docker image built in GitHub Actions, published to GitHub Container Registry (GHCR) as `ghcr.io/demccormack/wordspeltwrong:<git-sha>`.
 - **Routing and HTTPS:** Kamal Proxy, with automatic Let's Encrypt certificates.
