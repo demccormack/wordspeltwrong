@@ -257,10 +257,12 @@ export default class extends Controller {
   }
 
   setFlatteningPending(pending) {
+    if (pending === Boolean(this.flatteningPending)) return;
     this.flatteningPending = pending;
-    this.flattenButtonTarget.textContent = pending
-      ? "Confirm flattening"
-      : "Flatten by 1%";
+    const button = this.flattenButtonTarget;
+    // Keep the original width so the shorter caption doesn't shrink the button.
+    button.style.minWidth = pending ? `${button.offsetWidth}px` : "";
+    button.textContent = pending ? "Confirm" : "Flatten by 1%";
   }
 
   showScreen(name) {
