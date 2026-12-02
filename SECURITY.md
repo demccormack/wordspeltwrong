@@ -1,6 +1,6 @@
 # Security policy
 
-Thank you for helping keep wordspeltwrong.io secure despite its intrinsic uselessness.
+Thank you for helping keep WordSpeltWrong secure despite its intrinsic uselessness.
 
 ## Reporting a vulnerability
 
@@ -16,7 +16,7 @@ We aim to acknowledge reports within a few days and will keep you updated as we 
 
 ## Scope
 
-In scope: the code in this repository and the deployed wordspeltwrong.io application.
+In scope: the code in this repository and the deployed WordSpeltWrong application at wordspeltwrong.io.
 
 Out of scope: denial-of-service or volumetric testing, social engineering, physical attacks, and third-party services (report those to the relevant vendor).
 

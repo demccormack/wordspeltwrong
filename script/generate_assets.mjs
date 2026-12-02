@@ -91,7 +91,7 @@ export const PNG_ICONS = {
     size: 180,
     svg: svg(
       `<rect width="${size}" height="${size}" fill="${colours.iconBackground}"/>${iconMark}`,
-      "wordspeltwrong.io",
+      "WordSpeltWrong",
     ),
   },
   "public/icon-192.png": { size: 192, svg: null },
@@ -100,7 +100,7 @@ export const PNG_ICONS = {
     size: 512,
     svg: svg(
       `<rect width="${size}" height="${size}" fill="${colours.iconBackground}"/><g transform="translate(${size * 0.1} ${size * 0.1}) scale(0.8)">${iconMark}</g>`,
-      "wordspeltwrong.io",
+      "WordSpeltWrong",
     ),
   },
 };
@@ -130,11 +130,11 @@ export function buildTextAssets() {
     ),
     "app/assets/images/asymptote.svg": svg(
       axesMarkup(colours.axis) + curveMarkup(finalPath, colours.curve),
-      "wordspeltwrong.io",
+      "WordSpeltWrong",
     ),
     "public/icon.svg": svg(
       `<rect width="${size}" height="${size}" rx="14" fill="${colours.iconBackground}"/>${iconMark}`,
-      "wordspeltwrong.io",
+      "WordSpeltWrong",
     ),
     "app/views/shared/_asymptote_preloader_mark.html.erb": `<svg class="h-full w-full" viewBox="0 0 ${size} ${size}" aria-hidden="true" focusable="false">${axesMarkup(colours.axis)}<path data-preloader-target="curve" d="" fill="none" stroke="${colours.curve}" stroke-width="${ASYMPTOTE.strokeWidth}" stroke-linecap="round" stroke-linejoin="round"/></svg>\n`,
   };

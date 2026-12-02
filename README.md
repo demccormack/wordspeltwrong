@@ -1,4 +1,4 @@
-# wordspeltwrong.io
+# WordSpeltWrong
 
 <div align="center">
 
@@ -12,7 +12,7 @@ Rich in features. Unburdened by utility.
 </p>
 
 <p>
-<strong>wordspeltwrong.io</strong> explores the intersection between engineering excellence and complete nonsense.
+<strong>WordSpeltWrong</strong> explores the intersection between engineering excellence and complete nonsense.
 </p>
 
 <p>
