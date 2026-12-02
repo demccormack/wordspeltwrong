@@ -191,6 +191,11 @@ export default class extends Controller {
 
   flatten() {
     if (!this.state.onboardingComplete) return;
+    if (!this.flatteningPending) {
+      this.setFlatteningPending(true);
+      return;
+    }
+    this.setFlatteningPending(false);
 
     if (!this.storageFailed) this.state = VisitorStore.load() || this.state;
     const now = new Date();
@@ -251,7 +256,17 @@ export default class extends Controller {
     this.showScreen("welcome");
   }
 
+  setFlatteningPending(pending) {
+    if (pending === Boolean(this.flatteningPending)) return;
+    this.flatteningPending = pending;
+    const button = this.flattenButtonTarget;
+    // Keep the original width so the shorter caption doesn't shrink the button.
+    button.style.minWidth = pending ? `${button.offsetWidth}px` : "";
+    button.textContent = pending ? "Confirm" : "Flatten by 1%";
+  }
+
   showScreen(name) {
+    this.setFlatteningPending(false);
     this.screenTargets.forEach((screen) => {
       screen.hidden = screen.dataset.experienceScreenName !== name;
     });
@@ -349,6 +364,7 @@ export default class extends Controller {
     );
     this.flatnessFillTarget.style.width = `${percentage}%`;
     this.flattenButtonTarget.disabled = !canFlatten(this.state.progress, now);
+    if (this.flattenButtonTarget.disabled) this.setFlatteningPending(false);
     this.flatnessHistoryTarget.replaceChildren();
     recentHistory(this.state.progress, now.getTime()).forEach((event) => {
       const item = document.createElement("li");

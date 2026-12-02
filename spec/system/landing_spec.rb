@@ -48,6 +48,7 @@ RSpec.describe "Landing page", type: :system do
     expect(page).to have_content("Your progress is saved only in this browser")
 
     click_button "Flatten by 1%"
+    click_button "Confirm"
     expect(page).to have_content("732.70 mPc")
     expect(page).to have_content("+2.70 mPc")
     expect(page).to have_button("Flatten by 1%", disabled: true)
@@ -75,6 +76,38 @@ RSpec.describe "Landing page", type: :system do
     expect(page).to have_button("✨ Get started ✨")
   end
 
+  it "requires deliberate flattenings to be deliberately confirmed" do
+    visit root_path
+    click_button "✨ Get started ✨"
+    click_button "Continue anonymously"
+    3.times { click_button "Continue →" }
+    click_button "✨ Align me with the organisation ✨"
+    page.execute_script("window.flattenedEvents = 0; document.addEventListener('experience:flattened', () => window.flattenedEvents += 1)")
+
+    click_button "Flatten by 1%"
+    expect(page).to have_button("Confirm")
+    expect(page).to have_no_button("Flatten by 1%")
+    expect(page).to have_content("730.00 mPc")
+    expect(page).to have_no_content("1% Flatter")
+    expect(page.evaluate_script("window.flattenedEvents")).to eq(0)
+    expect(page.evaluate_script("JSON.parse(localStorage.getItem('wordspeltwrong.visitor')).progress.flattenings.length")).to eq(0)
+
+    click_button "My profile"
+    click_button "Back to dashboard"
+    expect(page).to have_button("Flatten by 1%")
+    click_button "Flatten by 1%"
+    page.refresh
+    expect(page).to have_button("Flatten by 1%")
+    expect(page).to have_content("730.00 mPc")
+
+    page.execute_script("window.flattenedEvents = 0; document.addEventListener('experience:flattened', () => window.flattenedEvents += 1)")
+    click_button "Flatten by 1%"
+    click_button "Confirm"
+    expect(page).to have_content("732.70 mPc")
+    expect(page).to have_button("Flatten by 1%", disabled: true)
+    expect(page.evaluate_script("window.flattenedEvents")).to eq(1)
+  end
+
   it "accounts for entropy on return and celebrates recovery from the bread domain" do
     visit root_path
     click_button "✨ Get started ✨"
@@ -93,6 +126,7 @@ RSpec.describe "Landing page", type: :system do
     expect(page).to have_content("Hierarchical Entropy")
     expect(page).to have_content("-7.29 mPc")
     click_button "Flatten by 1%"
+    click_button "Confirm"
     expect(page).to have_content("American pancake")
     expect(page).to have_content("returned from the bread domain")
     page.refresh
@@ -108,6 +142,7 @@ RSpec.describe "Landing page", type: :system do
     3.times { click_button "Continue →" }
     click_button "✨ Align me with the organisation ✨"
     click_button "Flatten by 1%"
+    click_button "Confirm"
 
     page.execute_script("window.dispatchEvent(new Event('beforeinstallprompt', { cancelable: true }))")
     expect(page).to have_no_button("Install")
@@ -139,6 +174,7 @@ RSpec.describe "Landing page", type: :system do
     within_window other_tab do
       expect(page).to have_content("730.00 mPc")
       click_button "Flatten by 1%"
+    click_button "Confirm"
       expect(page).to have_content("732.70 mPc")
     end
     expect(page).to have_content("732.70 mPc")
