@@ -8,4 +8,7 @@ Rails.application.routes.draw do
 
   root "pages#home"
   get "science-of-flatness", to: "pages#science_of_flatness", as: :science_of_flatness
+
+  # Canonical, host-independent source code URL. Temporary, so the repository can move without breaking links.
+  get "source", to: redirect("https://github.com/demccormack/wordspeltwrong", status: 302), as: :source
 end
