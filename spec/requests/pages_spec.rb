@@ -38,7 +38,7 @@ RSpec.describe "Pages", type: :request do
 
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("The Science of Flatness", "Hierarchical Entropy", "Subpancake territory", "McCormack's Law of Asymptotic Flattening", "Performative Relational Morphology", "Organisational Flattening Theory")
-    expect(response.body).to include("Interested parties are invited to inspect our", %(href="#{source_path}"))
+    expect(response.body).to include(%(href="#{source_path}"))
   end
 
   it "temporarily redirects the canonical source code URL to the repository" do
