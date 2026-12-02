@@ -18,7 +18,7 @@ Cynicism, hostility and humour intended to belittle others have no place in this
 
 Our intention is not to make the world less absurd, but to fall more deeply in love with it through its absurdity, and to invite others to do the same.
 
-This project is an expression of joy.
+Humans work in mysterious ways, and we love them for it. This project is an expression of joy.
 
 ## Issues and Discussions
 
