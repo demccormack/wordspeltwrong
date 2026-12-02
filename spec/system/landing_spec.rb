@@ -48,7 +48,7 @@ RSpec.describe "Landing page", type: :system do
     expect(page).to have_content("Your progress is saved only in this browser")
 
     click_button "Flatten by 1%"
-    click_button "Confirm flattening"
+    click_button "Confirm"
     expect(page).to have_content("732.70 mPc")
     expect(page).to have_content("+2.70 mPc")
     expect(page).to have_button("Flatten by 1%", disabled: true)
@@ -85,7 +85,7 @@ RSpec.describe "Landing page", type: :system do
     page.execute_script("window.flattenedEvents = 0; document.addEventListener('experience:flattened', () => window.flattenedEvents += 1)")
 
     click_button "Flatten by 1%"
-    expect(page).to have_button("Confirm flattening")
+    expect(page).to have_button("Confirm")
     expect(page).to have_no_button("Flatten by 1%")
     expect(page).to have_content("730.00 mPc")
     expect(page).to have_no_content("1% Flatter")
@@ -102,7 +102,7 @@ RSpec.describe "Landing page", type: :system do
 
     page.execute_script("window.flattenedEvents = 0; document.addEventListener('experience:flattened', () => window.flattenedEvents += 1)")
     click_button "Flatten by 1%"
-    click_button "Confirm flattening"
+    click_button "Confirm"
     expect(page).to have_content("732.70 mPc")
     expect(page).to have_button("Flatten by 1%", disabled: true)
     expect(page.evaluate_script("window.flattenedEvents")).to eq(1)
@@ -126,7 +126,7 @@ RSpec.describe "Landing page", type: :system do
     expect(page).to have_content("Hierarchical Entropy")
     expect(page).to have_content("-7.29 mPc")
     click_button "Flatten by 1%"
-    click_button "Confirm flattening"
+    click_button "Confirm"
     expect(page).to have_content("American pancake")
     expect(page).to have_content("returned from the bread domain")
     page.refresh
@@ -142,7 +142,7 @@ RSpec.describe "Landing page", type: :system do
     3.times { click_button "Continue →" }
     click_button "✨ Align me with the organisation ✨"
     click_button "Flatten by 1%"
-    click_button "Confirm flattening"
+    click_button "Confirm"
 
     page.execute_script("window.dispatchEvent(new Event('beforeinstallprompt', { cancelable: true }))")
     expect(page).to have_no_button("Install")
@@ -174,7 +174,7 @@ RSpec.describe "Landing page", type: :system do
     within_window other_tab do
       expect(page).to have_content("730.00 mPc")
       click_button "Flatten by 1%"
-    click_button "Confirm flattening"
+    click_button "Confirm"
       expect(page).to have_content("732.70 mPc")
     end
     expect(page).to have_content("732.70 mPc")
