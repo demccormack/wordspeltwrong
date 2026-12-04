@@ -13,8 +13,8 @@
     </div>
   </div>
 
-  <section class="card animate-pop" data-kpi-workflow-target="step" data-step="identify" hidden>
-    <form data-action="submit->kpi-workflow#identify" novalidate>
+  <section class="card animate-pop" data-kpi-workflow-target="step" data-step="locate" hidden>
+    <form data-action="submit->kpi-workflow#locate" novalidate>
       <h1 class="<%= heading_class %>" tabindex="-1">What is key to your organisation?</h1>
       <p class="mt-3 text-slate-600">Identify a key whose performance you would like to indicate.</p>
       <fieldset class="mt-6" data-kpi-workflow-target="existingBlock" hidden>
@@ -30,7 +30,7 @@
         </fieldset>
       </div>
       <p class="mt-6 rounded-xl border border-brand-100 bg-brand-50 p-3 text-sm text-brand-700" data-kpi-workflow-target="limitMessage" hidden>You have reached your maximum key identification capacity. Please direct your strategic attention towards an existing key.</p>
-      <p class="mt-4 text-sm font-semibold text-rose-700" role="alert" data-kpi-workflow-target="keyError"></p>
+      <p class="mt-4 text-sm font-semibold text-rose-700" role="alert" data-kpi-workflow-target="locationError"></p>
       <div class="mt-6 flex flex-wrap items-center gap-3">
         <button type="submit" class="btn-primary">Locate</button>
         <%= link_to "Cancel", origin_path, class: "btn-secondary", data: { kpi_workflow_target: "cancel" } %>
@@ -39,10 +39,10 @@
     </form>
   </section>
 
-  <section class="card animate-pop" data-kpi-workflow-target="step" data-step="performance" hidden>
+  <section class="card animate-pop" data-kpi-workflow-target="step" data-step="indicate" hidden>
     <h1 class="<%= heading_class %>" tabindex="-1">To what extent is your key performing?</h1>
     <p class="mt-3 break-words text-2xl font-extrabold" data-kpi-workflow-target="keyName"></p>
-    <div class="mx-auto mt-4 max-w-md" data-controller="kpi-gauge" data-kpi-workflow-target="gauge" data-action="kpi-gauge:change->kpi-workflow#performanceChanged">
+    <div class="mx-auto mt-4 max-w-md" data-controller="kpi-gauge" data-kpi-workflow-target="gauge" data-action="kpi-gauge:change->kpi-workflow#indicationChanged">
       <div data-kpi-gauge-target="slider" role="slider" tabindex="0" aria-label="Key performance indication" aria-valuemin="0" aria-valuemax="200" aria-valuenow="100" aria-valuetext="100%, Approaching expectations" class="touch-none select-none rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600" data-action="pointerdown->kpi-gauge#press pointermove->kpi-gauge#drag pointerup->kpi-gauge#release pointercancel->kpi-gauge#release keydown->kpi-gauge#key">
         <svg viewBox="0 0 400 240" class="block w-full text-brand-800 dark:text-brand-100" aria-hidden="true" focusable="false">
           <g data-kpi-gauge-target="dial"></g>
@@ -60,22 +60,22 @@
     </div>
     <p class="mt-6 text-center text-slate-600">All key performance indications are valid, regardless of underlying key performance.</p>
     <div class="mt-6 flex flex-wrap items-center gap-3">
-      <button type="button" class="btn-primary" data-action="kpi-workflow#confirmPerformance">Indicate</button>
+      <button type="button" class="btn-primary" data-action="kpi-workflow#indicate">Indicate</button>
       <%= link_to "Cancel", origin_path, class: "btn-secondary", data: { kpi_workflow_target: "cancel" } %>
       <button type="button" class="btn-secondary" data-kpi-workflow-target="back" data-action="kpi-workflow#back">Back</button>
     </div>
   </section>
 
-  <section class="card animate-pop" data-kpi-workflow-target="step" data-step="confidence" hidden>
-    <form data-action="submit->kpi-workflow#submit" novalidate>
+  <section class="card animate-pop" data-kpi-workflow-target="step" data-step="endorse" hidden>
+    <form data-action="submit->kpi-workflow#endorse" novalidate>
       <h1 class="<%= heading_class %>" tabindex="-1">How confident are you in your key performance indication?</h1>
       <p class="mt-3 text-slate-600">Help us establish the reliability of your KPI.</p>
       <fieldset class="mt-6">
         <legend class="sr-only">Key performance indication confidence</legend>
-        <div class="grid gap-2" data-kpi-workflow-target="confidenceOptions"></div>
+        <div class="grid gap-2" data-kpi-workflow-target="endorsementOptions"></div>
       </fieldset>
       <p class="mt-4 text-sm text-slate-500">No supporting evidence is required.</p>
-      <p class="mt-4 text-sm font-semibold text-rose-700" role="alert" data-kpi-workflow-target="confidenceError"></p>
+      <p class="mt-4 text-sm font-semibold text-rose-700" role="alert" data-kpi-workflow-target="endorsementError"></p>
       <div class="mt-6 flex flex-wrap items-center gap-3">
         <button type="submit" class="btn-primary disabled:cursor-not-allowed disabled:opacity-50" data-kpi-workflow-target="submitButton">Endorse</button>
         <%= link_to "Cancel", origin_path, class: "btn-secondary", data: { kpi_workflow_target: "cancel" } %>

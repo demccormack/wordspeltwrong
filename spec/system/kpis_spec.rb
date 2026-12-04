@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe "Key performance indications", type: :system do
+RSpec.describe "Key performance completed", type: :system do
   before { driven_by(:selenium, using: :headless_chrome) }
 
   def onboard
@@ -59,7 +59,7 @@ RSpec.describe "Key performance indications", type: :system do
     expect(page).to have_css("[role=slider][aria-valuenow='0']")
     click_button "Back"
     expect(page).to have_field("Identify a new key", with: "Synergy")
-    expect(stored_kpis["indications"]).to eq([])
+    expect(stored_kpis["completed"]).to eq([])
     click_button "Locate"
     click_button "Indicate"
     find("label", text: "As confident as sliced bread").click
@@ -72,7 +72,7 @@ RSpec.describe "Key performance indications", type: :system do
     expect(page).to have_css("a.btn-secondary", text: "Return to KPIs")
     kpis = stored_kpis
     expect(kpis["keys"].map { it["name"] }).to eq([ "Synergy" ])
-    expect(kpis["indications"].first).to include("performance" => 0, "confidence" => 5, "classification" => "Performance not detected")
+    expect(kpis["completed"].first).to include("indication" => { "performance" => 0, "classification" => "Performance not detected" }, "endorsement" => { "confidence" => 5 })
 
     click_link "Return to dashboard"
     expect(page).to have_content("Synergy")
@@ -104,7 +104,7 @@ RSpec.describe "Key performance indications", type: :system do
     expect(page).to have_css("p", text: "Forward momentum")
     click_link "Cancel"
     expect(page).to have_css("[data-experience-target=kpiTotal]", text: "1")
-    expect(stored_kpis["indications"].length).to eq(1)
+    expect(stored_kpis["completed"].length).to eq(1)
 
     click_link "Locate Forward momentum"
     indicate(performance_keys: [ :page_up ])
@@ -133,7 +133,7 @@ RSpec.describe "Key performance indications", type: :system do
     visit new_kpi_path(from: "kpis")
     expect(page).to have_css("h1", text: "Peak KPI capacity achieved")
     expect(page).to have_css("a.btn-primary", text: "Return to KPIs")
-    expect(stored_kpis["indications"].length).to eq(3)
+    expect(stored_kpis["completed"].length).to eq(3)
   end
 
   it "limits identified keys to five while keeping existing keys usable" do
@@ -142,9 +142,9 @@ RSpec.describe "Key performance indications", type: :system do
       const state = JSON.parse(localStorage.getItem('wordspeltwrong.visitor'));
       const names = ["One", "Two", "Three", "Four", "Five"];
       state.kpis.keys = names.map((name, index) => ({ id: `key-${index}`, name, createdAt: new Date().toISOString() }));
-      state.kpis.indications = names.map((_, index) => ({
-        id: `kpi-${index}`, keyId: `key-${index}`, performance: 100, classification: "Approaching expectations",
-        confidence: 1, at: new Date(2026, 0, index + 1, 9).toISOString(), day: `2026-01-0${index + 1}`,
+      state.kpis.completed = names.map((_, index) => ({
+        id: `kpi-${index}`, keyId: `key-${index}`, indication: { performance: 100, classification: "Approaching expectations" },
+        endorsement: { confidence: 1 }, at: new Date(2026, 0, index + 1, 9).toISOString(), day: `2026-01-0${index + 1}`,
       }));
       localStorage.setItem('wordspeltwrong.visitor', JSON.stringify(state));
     JS
@@ -160,7 +160,7 @@ RSpec.describe "Key performance indications", type: :system do
     indicate
     expect(page).to have_content("+1 KPI")
     expect(stored_kpis["keys"].length).to eq(5)
-    expect(stored_kpis["indications"].length).to eq(6)
+    expect(stored_kpis["completed"].length).to eq(6)
   end
 
   it "sends visitors who have not been welcomed back to the landing page" do

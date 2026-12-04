@@ -20,7 +20,7 @@ export function indicatePath({ keyId, from } = {}) {
 
 export function latestDescription(latest) {
   if (!latest) return "";
-  return `Latest: ${formatPerformance(latest.performance)} · ${latest.classification}`;
+  return `Latest: ${formatPerformance(latest.indication.performance)} · ${latest.indication.classification}`;
 }
 
 export function keyRow({ key, latest }, { from, canIndicate }) {

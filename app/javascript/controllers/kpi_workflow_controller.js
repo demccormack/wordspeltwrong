@@ -12,7 +12,7 @@ import {
   keyStats,
   normaliseKeyName,
   remainingToday,
-  submitIndication,
+  completeKpi,
   totalIndicated,
 } from "lib/kpi";
 import { localDay } from "lib/flatness";
@@ -44,11 +44,11 @@ export default class extends Controller {
     "keyInput",
     "suggestions",
     "limitMessage",
-    "keyError",
+    "locationError",
     "keyName",
     "gauge",
-    "confidenceOptions",
-    "confidenceError",
+    "endorsementOptions",
+    "endorsementError",
     "submitButton",
     "celebrationTotal",
     "celebrationCapacity",
@@ -59,7 +59,7 @@ export default class extends Controller {
   connect() {
     this.state = loadOnboardedVisitor();
     if (!this.state) return;
-    this.renderConfidenceOptions();
+    this.renderEndorsementOptions();
     this.element.hidden = false;
     this.begin(new URLSearchParams(window.location.search).get("key"));
   }
@@ -69,16 +69,16 @@ export default class extends Controller {
     const preset =
       presetKeyId && keyById(this.state.kpis, presetKeyId) ? presetKeyId : null;
     this.attempt = {
-      ids: { indication: newId("kpi"), key: newId("key") },
-      selection: preset ? { keyId: preset } : null,
-      performance: DEFAULT_PERFORMANCE,
-      confidence: null,
+      ids: { kpi: newId("kpi"), key: newId("key") },
+      location: preset ? { keyId: preset } : null,
+      indication: { performance: DEFAULT_PERFORMANCE },
+      endorsement: { confidence: null },
       completed: false,
     };
     this.submitting = false;
     this.steps = preset
-      ? ["performance", "confidence"]
-      : ["identify", "performance", "confidence"];
+      ? ["indicate", "endorse"]
+      : ["locate", "indicate", "endorse"];
     this.stepIndex = 0;
     this.resetInputs();
 
@@ -92,8 +92,8 @@ export default class extends Controller {
 
   resetInputs() {
     this.keyInputTarget.value = "";
-    this.keyErrorTarget.textContent = "";
-    this.confidenceErrorTarget.textContent = "";
+    this.locationErrorTarget.textContent = "";
+    this.endorsementErrorTarget.textContent = "";
     this.submitButtonTarget.disabled = false;
     this.element
       .querySelectorAll('input[type="radio"]')
@@ -104,8 +104,8 @@ export default class extends Controller {
     );
   }
 
-  renderConfidenceOptions() {
-    this.confidenceOptionsTarget.replaceChildren(
+  renderEndorsementOptions() {
+    this.endorsementOptionsTarget.replaceChildren(
       ...CONFIDENCE_LEVELS.map(({ level, name }) => {
         const label = document.createElement("label");
         label.className = "block cursor-pointer";
@@ -114,7 +114,7 @@ export default class extends Controller {
         input.name = "confidence";
         input.value = level;
         input.className = "peer sr-only";
-        input.dataset.action = "change->kpi-workflow#confidenceChosen";
+        input.dataset.action = "change->kpi-workflow#endorsementChosen";
         const card = document.createElement("span");
         card.className = choiceClasses;
         card.textContent = name;
@@ -180,8 +180,8 @@ export default class extends Controller {
     const first = this.stepIndex === 0;
     this.backTargets.forEach((button) => (button.hidden = first));
     this.cancelTargets.forEach((link) => (link.hidden = !first));
-    if (name === "performance") {
-      this.keyNameTarget.textContent = this.selectedKeyName();
+    if (name === "indicate") {
+      this.keyNameTarget.textContent = this.locatedKeyName();
     }
     this.focusHeading(name);
   }
@@ -201,11 +201,11 @@ export default class extends Controller {
       ?.focus({ preventScroll: true });
   }
 
-  selectedKeyName() {
-    const { selection } = this.attempt;
-    return selection.keyId
-      ? (keyById(this.state.kpis, selection.keyId)?.name ?? "")
-      : selection.keyName;
+  locatedKeyName() {
+    const { location } = this.attempt;
+    return location.keyId
+      ? (keyById(this.state.kpis, location.keyId)?.name ?? "")
+      : location.keyName;
   }
 
   syncSuggestions() {
@@ -226,64 +226,64 @@ export default class extends Controller {
 
   typed() {
     this.uncheckExisting();
-    this.keyErrorTarget.textContent = "";
+    this.locationErrorTarget.textContent = "";
     this.syncSuggestions();
   }
 
   suggest({ params }) {
     this.uncheckExisting();
     this.keyInputTarget.value = params.name;
-    this.keyErrorTarget.textContent = "";
+    this.locationErrorTarget.textContent = "";
     this.syncSuggestions();
   }
 
   pickExisting() {
     this.keyInputTarget.value = "";
-    this.keyErrorTarget.textContent = "";
+    this.locationErrorTarget.textContent = "";
     this.syncSuggestions();
   }
 
-  identify(event) {
+  locate(event) {
     event.preventDefault();
     const { kpis } = this.state;
     const checked = this.element.querySelector(
       'input[name="existing-key"]:checked',
     );
-    let selection;
+    let location;
     if (checked) {
-      selection = { keyId: checked.value };
+      location = { keyId: checked.value };
     } else {
       const name = normaliseKeyName(this.keyInputTarget.value);
       const existing = findKeyByName(kpis, name);
       if (existing) {
-        selection = { keyId: existing.id };
+        location = { keyId: existing.id };
       } else if (!name) {
-        this.keyErrorTarget.textContent = canIdentifyKey(kpis)
+        this.locationErrorTarget.textContent = canIdentifyKey(kpis)
           ? "Please identify a key to continue."
           : "Please select one of your identified keys to continue.";
         return;
       } else if (!canIdentifyKey(kpis)) {
-        this.keyErrorTarget.textContent = LIMIT_MESSAGE;
+        this.locationErrorTarget.textContent = LIMIT_MESSAGE;
         return;
       } else {
-        selection = { keyName: name };
+        location = { keyName: name };
       }
     }
-    this.attempt.selection = selection;
+    this.attempt.location = location;
     this.next();
   }
 
-  performanceChanged(event) {
-    if (this.attempt) this.attempt.performance = event.detail.value;
+  indicationChanged(event) {
+    if (this.attempt) this.attempt.indication.performance = event.detail.value;
   }
 
-  confirmPerformance() {
+  indicate() {
     this.next();
   }
 
-  confidenceChosen(event) {
-    this.attempt.confidence = Number(event.target.value);
-    this.confidenceErrorTarget.textContent = "";
+  endorsementChosen(event) {
+    this.attempt.endorsement.confidence = Number(event.target.value);
+    this.endorsementErrorTarget.textContent = "";
   }
 
   next() {
@@ -300,11 +300,11 @@ export default class extends Controller {
     this.begin();
   }
 
-  submit(event) {
+  endorse(event) {
     event.preventDefault();
     if (this.submitting || this.attempt.completed) return;
-    if (!this.attempt.confidence) {
-      this.confidenceErrorTarget.textContent =
+    if (!this.attempt.endorsement.confidence) {
+      this.endorsementErrorTarget.textContent =
         "Please select a confidence level to continue.";
       return;
     }
@@ -317,11 +317,11 @@ export default class extends Controller {
       window.location.replace("/");
       return;
     }
-    const { selection, performance, confidence, ids } = this.attempt;
+    const { location, indication, endorsement, ids } = this.attempt;
     const now = new Date();
-    const result = submitIndication(
+    const result = completeKpi(
       fresh.kpis,
-      { ...selection, performance, confidence },
+      { location, indication, endorsement },
       { ids, at: now.toISOString(), day: localDay(now) },
     );
 
@@ -348,11 +348,11 @@ export default class extends Controller {
       this.celebrate();
     } else if (reason === "allowance") {
       this.showPanel("exhausted");
-    } else if (reason === "key-limit" && this.steps[0] === "identify") {
+    } else if (reason === "key-limit" && this.steps[0] === "locate") {
       this.renderKeyChoices();
       this.stepIndex = 0;
       this.show();
-      this.keyErrorTarget.textContent = LIMIT_MESSAGE;
+      this.locationErrorTarget.textContent = LIMIT_MESSAGE;
       this.submitting = false;
       this.submitButtonTarget.disabled = false;
     } else if (reason === "history-full") {
@@ -367,7 +367,7 @@ export default class extends Controller {
   }
 
   fail(message) {
-    this.confidenceErrorTarget.textContent = message;
+    this.endorsementErrorTarget.textContent = message;
     this.submitting = false;
     this.submitButtonTarget.disabled = false;
   }

@@ -114,7 +114,7 @@ export default class extends Controller {
     this.historyEmptyTarget.hidden = history.length > 0;
     this.moreTarget.hidden = history.length <= this.historyShown;
     this.historyTarget.replaceChildren(
-      ...history.slice(0, this.historyShown).map((indication) => {
+      ...history.slice(0, this.historyShown).map((kpi) => {
         const item = document.createElement("li");
         item.className =
           "flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl border border-brand-100 p-4";
@@ -123,17 +123,17 @@ export default class extends Controller {
         const name = document.createElement("p");
         name.className = "break-words font-semibold";
         name.textContent =
-          keyById(this.state.kpis, indication.keyId)?.name ?? "Unknown key";
+          keyById(this.state.kpis, kpi.keyId)?.name ?? "Unknown key";
         const detail = document.createElement("p");
         detail.className = "text-sm text-slate-600";
-        detail.textContent = `${indication.classification} · ${confidenceName(indication.confidence)}`;
+        detail.textContent = `${kpi.indication.classification} · ${confidenceName(kpi.endorsement.confidence)}`;
         const date = document.createElement("p");
         date.className = "text-sm text-slate-500";
-        date.textContent = formatDateTime(indication.at);
+        date.textContent = formatDateTime(kpi.at);
         copy.append(name, detail, date);
         const performance = document.createElement("p");
         performance.className = "text-2xl font-extrabold text-brand-700";
-        performance.textContent = formatPerformance(indication.performance);
+        performance.textContent = formatPerformance(kpi.indication.performance);
         item.append(copy, performance);
         return item;
       }),

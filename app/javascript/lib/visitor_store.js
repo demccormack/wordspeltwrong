@@ -16,7 +16,7 @@ const emptyState = (now = new Date()) => ({
     flattenings: [],
     observedEntropy: 0,
   },
-  kpis: { keys: [], indications: [] },
+  kpis: { keys: [], completed: [] },
   achievements: [],
   notifications: [],
   preferences: { installPromptDismissed: false },
@@ -33,7 +33,7 @@ const MIGRATIONS = {
     ...state,
     version: 4,
     progress,
-    kpis: { keys: [], indications: [] },
+    kpis: { keys: [], completed: [] },
   }),
 };
 
@@ -59,46 +59,46 @@ const validKpis = (kpis) => {
   if (
     !kpis ||
     !Array.isArray(kpis.keys) ||
-    !Array.isArray(kpis.indications) ||
+    !Array.isArray(kpis.completed) ||
     kpis.keys.length > 5 ||
-    kpis.indications.length > 5000
+    kpis.completed.length > 5000
   )
     return false;
+  const validId = (id) =>
+    typeof id === "string" && id.length > 0 && id.length <= 60;
+  const validTimestamp = (value) =>
+    typeof value === "string" && Number.isFinite(Date.parse(value));
   const keyIds = new Set();
   const validKey = (key) =>
     key &&
-    typeof key.id === "string" &&
-    key.id.length > 0 &&
-    key.id.length <= 60 &&
+    validId(key.id) &&
     !keyIds.has(key.id) &&
     keyIds.add(key.id) &&
     typeof key.name === "string" &&
     key.name.length > 0 &&
     key.name.length <= 40 &&
-    typeof key.createdAt === "string" &&
-    Number.isFinite(Date.parse(key.createdAt));
-  const indicationIds = new Set();
-  const validIndication = (indication) =>
-    indication &&
-    typeof indication.id === "string" &&
-    indication.id.length > 0 &&
-    indication.id.length <= 60 &&
-    !indicationIds.has(indication.id) &&
-    indicationIds.add(indication.id) &&
-    keyIds.has(indication.keyId) &&
-    Number.isInteger(indication.performance) &&
-    indication.performance >= 0 &&
-    indication.performance <= 200 &&
-    typeof indication.classification === "string" &&
-    indication.classification.length <= 60 &&
-    Number.isInteger(indication.confidence) &&
-    indication.confidence >= 1 &&
-    indication.confidence <= 5 &&
-    typeof indication.at === "string" &&
-    Number.isFinite(Date.parse(indication.at)) &&
-    typeof indication.day === "string" &&
-    /^\d{4}-\d{2}-\d{2}$/.test(indication.day);
-  return kpis.keys.every(validKey) && kpis.indications.every(validIndication);
+    validTimestamp(key.createdAt);
+  const kpiIds = new Set();
+  const validKpi = (kpi) =>
+    kpi &&
+    validId(kpi.id) &&
+    !kpiIds.has(kpi.id) &&
+    kpiIds.add(kpi.id) &&
+    keyIds.has(kpi.keyId) &&
+    kpi.indication &&
+    Number.isInteger(kpi.indication.performance) &&
+    kpi.indication.performance >= 0 &&
+    kpi.indication.performance <= 200 &&
+    typeof kpi.indication.classification === "string" &&
+    kpi.indication.classification.length <= 60 &&
+    kpi.endorsement &&
+    Number.isInteger(kpi.endorsement.confidence) &&
+    kpi.endorsement.confidence >= 1 &&
+    kpi.endorsement.confidence <= 5 &&
+    validTimestamp(kpi.at) &&
+    typeof kpi.day === "string" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(kpi.day);
+  return kpis.keys.every(validKey) && kpis.completed.every(validKpi);
 };
 
 const validState = (state) =>

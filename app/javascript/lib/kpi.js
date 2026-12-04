@@ -4,7 +4,7 @@
 export const MAX_KEYS = 5;
 export const DAILY_ALLOWANCE = 3;
 export const MAX_KEY_LENGTH = 40;
-export const MAX_INDICATIONS = 5000;
+export const MAX_COMPLETED = 5000;
 export const MIN_PERFORMANCE = 0;
 export const MAX_PERFORMANCE = 200;
 export const DEFAULT_PERFORMANCE = 100;
@@ -58,7 +58,7 @@ export const SUGGESTED_KEYS = [
   "Key Performance Indication Performance",
 ];
 
-export const emptyKpis = () => ({ keys: [], indications: [] });
+export const emptyKpis = () => ({ keys: [], completed: [] });
 
 export const validPerformance = (value) =>
   Number.isInteger(value) &&
@@ -101,7 +101,7 @@ export const canIdentifyKey = (kpis) => kpis.keys.length < MAX_KEYS;
 export const availableSuggestions = (kpis) =>
   SUGGESTED_KEYS.filter((name) => !findKeyByName(kpis, name));
 
-export const totalIndicated = (kpis) => kpis.indications.length;
+export const totalIndicated = (kpis) => kpis.completed.length;
 
 // Most frequently indicated first; ties go to the key indicated most recently.
 export function keyStats(kpis) {
@@ -111,13 +111,13 @@ export function keyStats(kpis) {
       { key, count: 0, latest: null, latestAt: -Infinity, latestIndex: -1 },
     ]),
   );
-  kpis.indications.forEach((indication, index) => {
-    const stat = stats.get(indication.keyId);
+  kpis.completed.forEach((kpi, index) => {
+    const stat = stats.get(kpi.keyId);
     if (!stat) return;
-    const at = Date.parse(indication.at);
+    const at = Date.parse(kpi.at);
     stat.count += 1;
     if (at >= stat.latestAt) {
-      stat.latest = indication;
+      stat.latest = kpi;
       stat.latestAt = at;
       stat.latestIndex = index;
     }
@@ -133,18 +133,17 @@ export function keyStats(kpis) {
 export const topKeys = (kpis, limit = 2) => keyStats(kpis).slice(0, limit);
 
 export function historyNewestFirst(kpis) {
-  return kpis.indications
-    .map((indication, index) => ({ indication, index }))
+  return kpis.completed
+    .map((kpi, index) => ({ kpi, index }))
     .sort(
       (a, b) =>
-        Date.parse(b.indication.at) - Date.parse(a.indication.at) ||
-        b.index - a.index,
+        Date.parse(b.kpi.at) - Date.parse(a.kpi.at) || b.index - a.index,
     )
-    .map(({ indication }) => indication);
+    .map(({ kpi }) => kpi);
 }
 
 export const usedToday = (kpis, day) =>
-  kpis.indications.filter((indication) => indication.day === day).length;
+  kpis.completed.filter((kpi) => kpi.day === day).length;
 
 export const remainingToday = (kpis, day) =>
   Math.max(0, DAILY_ALLOWANCE - usedToday(kpis, day));
@@ -154,26 +153,33 @@ export const capacityPercent = (kpis, day) =>
     (Math.min(DAILY_ALLOWANCE, usedToday(kpis, day)) / DAILY_ALLOWANCE) * 100,
   );
 
-// Applies a completed KPI without mutating its input. The workflow supplies fresh ids
-// per attempt, so replaying the same attempt is rejected as a duplicate.
-export function submitIndication(kpis, draft, { ids, at, day }) {
-  if (kpis.indications.some((indication) => indication.id === ids.indication))
+// Completes a KPI from its three workflow outcomes: where the key was located, the
+// indication of its performance and the endorsement of that indication. Nothing is
+// mutated. Each workflow attempt carries its own ids, so replaying one is a duplicate.
+export function completeKpi(
+  kpis,
+  { location, indication, endorsement },
+  { ids, at, day },
+) {
+  if (kpis.completed.some((kpi) => kpi.id === ids.kpi))
     return { ok: false, reason: "duplicate" };
   if (remainingToday(kpis, day) === 0)
     return { ok: false, reason: "allowance" };
-  if (kpis.indications.length >= MAX_INDICATIONS)
+  if (kpis.completed.length >= MAX_COMPLETED)
     return { ok: false, reason: "history-full" };
-  if (!validPerformance(draft.performance))
-    return { ok: false, reason: "invalid-performance" };
-  if (!CONFIDENCE_LEVELS.some((entry) => entry.level === draft.confidence))
-    return { ok: false, reason: "invalid-confidence" };
+  if (!validPerformance(indication.performance))
+    return { ok: false, reason: "invalid-indication" };
+  if (
+    !CONFIDENCE_LEVELS.some((entry) => entry.level === endorsement.confidence)
+  )
+    return { ok: false, reason: "invalid-endorsement" };
 
   let key;
   let keys = kpis.keys;
-  if (draft.keyId) {
-    key = keyById(kpis, draft.keyId);
+  if (location.keyId) {
+    key = keyById(kpis, location.keyId);
   } else {
-    const name = normaliseKeyName(draft.keyName);
+    const name = normaliseKeyName(location.keyName);
     key = findKeyByName(kpis, name);
     if (!key && name) {
       if (!canIdentifyKey(kpis)) return { ok: false, reason: "key-limit" };
@@ -181,21 +187,23 @@ export function submitIndication(kpis, draft, { ids, at, day }) {
       keys = [...keys, key];
     }
   }
-  if (!key) return { ok: false, reason: "invalid-key" };
+  if (!key) return { ok: false, reason: "invalid-location" };
 
-  const indication = {
-    id: ids.indication,
+  const kpi = {
+    id: ids.kpi,
     keyId: key.id,
-    performance: draft.performance,
-    classification: classifyPerformance(draft.performance).name,
-    confidence: draft.confidence,
+    indication: {
+      performance: indication.performance,
+      classification: classifyPerformance(indication.performance).name,
+    },
+    endorsement: { confidence: endorsement.confidence },
     at,
     day,
   };
   return {
     ok: true,
     key,
-    indication,
-    kpis: { keys, indications: [...kpis.indications, indication] },
+    kpi,
+    kpis: { keys, completed: [...kpis.completed, kpi] },
   };
 }

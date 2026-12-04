@@ -13,7 +13,7 @@ import {
   keyStats,
   normaliseKeyName,
   remainingToday,
-  submitIndication,
+  completeKpi,
   topKeys,
   totalIndicated,
 } from "../../app/javascript/lib/kpi.js";
@@ -32,17 +32,18 @@ const at = (minutes, day = DAY) =>
   `${day}T${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}:00.000Z`;
 
 let counter = 0;
+const draftOf = ({ keyId, keyName, performance = 110, confidence = 3 }) => ({
+  location: keyId ? { keyId } : { keyName },
+  indication: { performance },
+  endorsement: { confidence },
+});
 const indicate = (kpis, draft, options = {}) => {
   counter += 1;
-  return submitIndication(
-    kpis,
-    { performance: 110, confidence: 3, ...draft },
-    {
-      ids: { indication: `kpi-${counter}`, key: `key-${counter}` },
-      at: options.at ?? at(counter),
-      day: options.day ?? DAY,
-    },
-  );
+  return completeKpi(kpis, draftOf(draft), {
+    ids: { kpi: `kpi-${counter}`, key: `key-${counter}` },
+    at: options.at ?? at(counter),
+    day: options.day ?? DAY,
+  });
 };
 const must = (result) => {
   assert.ok(result.ok, `expected success, got ${result.reason}`);
@@ -95,8 +96,11 @@ test("completing key performance indications counts each one exactly once", () =
   kpis = must(indicate(kpis, { keyId: kpis.keys[0].id, performance: 200 }));
   assert.equal(totalIndicated(kpis), 2);
   assert.equal(kpis.keys.length, 1);
-  assert.equal(kpis.indications[0].classification, "Performance not detected");
-  assert.equal(kpis.indications[0].confidence, 3);
+  assert.equal(
+    kpis.completed[0].indication.classification,
+    "Performance not detected",
+  );
+  assert.equal(kpis.completed[0].endorsement.confidence, 3);
 });
 
 test("a new key is only committed by a successful submission", () => {
@@ -104,14 +108,14 @@ test("a new key is only committed by a successful submission", () => {
   assert.equal(indicate(kpis, { keyName: "Synergy", confidence: 9 }).ok, false);
   assert.equal(
     indicate(kpis, { keyName: "Synergy", performance: 201 }).reason,
-    "invalid-performance",
+    "invalid-indication",
   );
   assert.equal(
     indicate(kpis, { keyName: "Synergy", performance: 1.5 }).reason,
-    "invalid-performance",
+    "invalid-indication",
   );
-  assert.equal(indicate(kpis, { keyName: "   " }).reason, "invalid-key");
-  assert.equal(indicate(kpis, { keyId: "missing" }).reason, "invalid-key");
+  assert.equal(indicate(kpis, { keyName: "   " }).reason, "invalid-location");
+  assert.equal(indicate(kpis, { keyId: "missing" }).reason, "invalid-location");
   assert.deepEqual(kpis, emptyKpis());
 });
 
@@ -191,9 +195,9 @@ test("key popularity is by count, ties broken by the most recent", () => {
     ],
   );
   assert.equal(topKeys(kpis, 1).length, 1);
-  assert.equal(stats[0].latest.performance, 150);
-  assert.equal(stats[1].latest.performance, 42);
-  assert.equal(historyNewestFirst(kpis)[0].performance, 150);
+  assert.equal(stats[0].latest.indication.performance, 150);
+  assert.equal(stats[1].latest.indication.performance, 42);
+  assert.equal(historyNewestFirst(kpis)[0].indication.performance, 150);
   assert.equal(historyNewestFirst(kpis).at(-1).at, at(1, days[0]));
 });
 
@@ -225,12 +229,12 @@ test("three key performance indications per day, replenished the next day", () =
 });
 
 test("replaying a submission is rejected as a duplicate", () => {
-  const ids = { indication: "kpi-same", key: "key-same" };
+  const ids = { kpi: "kpi-same", key: "key-same" };
   const options = { ids, at: at(1), day: DAY };
-  const draft = { keyName: "Synergy", performance: 110, confidence: 5 };
-  const first = submitIndication(emptyKpis(), draft, options);
+  const draft = draftOf({ keyName: "Synergy", confidence: 5 });
+  const first = completeKpi(emptyKpis(), draft, options);
   assert.ok(first.ok);
-  const second = submitIndication(first.kpis, draft, options);
+  const second = completeKpi(first.kpis, draft, options);
   assert.equal(second.reason, "duplicate");
   assert.equal(totalIndicated(first.kpis), 1);
 });
@@ -278,12 +282,12 @@ test("key performance indications persist and invalid records are rejected", () 
   assert.deepEqual(VisitorStore.load().kpis, state.kpis);
 
   for (const damage of [
-    (kpis) => (kpis.indications[0].keyId = "missing"),
-    (kpis) => (kpis.indications[0].performance = 201),
-    (kpis) => (kpis.indications[0].confidence = 6),
-    (kpis) => kpis.indications.push({ ...kpis.indications[0] }),
+    (kpis) => (kpis.completed[0].keyId = "missing"),
+    (kpis) => (kpis.completed[0].indication.performance = 201),
+    (kpis) => (kpis.completed[0].endorsement.confidence = 6),
+    (kpis) => kpis.completed.push({ ...kpis.completed[0] }),
     (kpis) => kpis.keys.push({ ...kpis.keys[0] }),
-    (kpis) => (kpis.indications[0].day = "yesterday"),
+    (kpis) => (kpis.completed[0].day = "yesterday"),
   ]) {
     const broken = structuredClone(state);
     damage(broken.kpis);
