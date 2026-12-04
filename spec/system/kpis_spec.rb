@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe "Key performance completed", type: :system do
+RSpec.describe "Key performance indications", type: :system do
   before { driven_by(:selenium, using: :headless_chrome) }
 
   def onboard
@@ -72,7 +72,7 @@ RSpec.describe "Key performance completed", type: :system do
     expect(page).to have_css("a.btn-secondary", text: "Return to KPIs")
     kpis = stored_kpis
     expect(kpis["keys"].map { it["name"] }).to eq([ "Synergy" ])
-    expect(kpis["completed"].first).to include("indication" => { "performance" => 0, "classification" => "Performance not detected" }, "endorsement" => { "confidence" => 5 })
+    expect(kpis["completed"].first).to include("indication" => 0, "endorsement" => 5)
 
     click_link "Return to dashboard"
     expect(page).to have_content("Synergy")
@@ -143,8 +143,8 @@ RSpec.describe "Key performance completed", type: :system do
       const names = ["One", "Two", "Three", "Four", "Five"];
       state.kpis.keys = names.map((name, index) => ({ id: `key-${index}`, name, createdAt: new Date().toISOString() }));
       state.kpis.completed = names.map((_, index) => ({
-        id: `kpi-${index}`, keyId: `key-${index}`, indication: { performance: 100, classification: "Approaching expectations" },
-        endorsement: { confidence: 1 }, at: new Date(2026, 0, index + 1, 9).toISOString(), day: `2026-01-0${index + 1}`,
+        id: `kpi-${index}`, keyId: `key-${index}`, indication: 100,
+        endorsement: 1, at: new Date(2026, 0, index + 1, 9).toISOString(),
       }));
       localStorage.setItem('wordspeltwrong.visitor', JSON.stringify(state));
     JS

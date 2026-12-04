@@ -142,8 +142,14 @@ export function historyNewestFirst(kpis) {
     .map(({ kpi }) => kpi);
 }
 
+// Local calendar day (YYYY-MM-DD), matching localDay in lib/flatness.
+export const dayOf = (iso) => {
+  const date = new Date(iso);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+};
+
 export const usedToday = (kpis, day) =>
-  kpis.completed.filter((kpi) => kpi.day === day).length;
+  kpis.completed.filter((kpi) => dayOf(kpi.at) === day).length;
 
 export const remainingToday = (kpis, day) =>
   Math.max(0, DAILY_ALLOWANCE - usedToday(kpis, day));
@@ -159,11 +165,11 @@ export const capacityPercent = (kpis, day) =>
 export function completeKpi(
   kpis,
   { location, indication, endorsement },
-  { ids, at, day },
+  { ids, at },
 ) {
   if (kpis.completed.some((kpi) => kpi.id === ids.kpi))
     return { ok: false, reason: "duplicate" };
-  if (remainingToday(kpis, day) === 0)
+  if (remainingToday(kpis, dayOf(at)) === 0)
     return { ok: false, reason: "allowance" };
   if (kpis.completed.length >= MAX_COMPLETED)
     return { ok: false, reason: "history-full" };
@@ -192,13 +198,9 @@ export function completeKpi(
   const kpi = {
     id: ids.kpi,
     keyId: key.id,
-    indication: {
-      performance: indication.performance,
-      classification: classifyPerformance(indication.performance).name,
-    },
-    endorsement: { confidence: endorsement.confidence },
+    indication: indication.performance,
+    endorsement: endorsement.confidence,
     at,
-    day,
   };
   return {
     ok: true,

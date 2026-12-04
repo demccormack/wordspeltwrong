@@ -322,7 +322,7 @@ export default class extends Controller {
     const result = completeKpi(
       fresh.kpis,
       { location, indication, endorsement },
-      { ids, at: now.toISOString(), day: localDay(now) },
+      { ids, at: now.toISOString() },
     );
 
     if (result.ok) {

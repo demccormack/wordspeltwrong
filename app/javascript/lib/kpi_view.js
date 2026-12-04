@@ -1,5 +1,5 @@
 import { VisitorStore } from "lib/visitor_store";
-import { formatPerformance } from "lib/kpi";
+import { classifyPerformance, formatPerformance } from "lib/kpi";
 
 // Pages other than the landing page only make sense once the visitor has been welcomed.
 export function loadOnboardedVisitor() {
@@ -20,7 +20,7 @@ export function indicatePath({ keyId, from } = {}) {
 
 export function latestDescription(latest) {
   if (!latest) return "";
-  return `Latest: ${formatPerformance(latest.indication.performance)} · ${latest.indication.classification}`;
+  return `Latest: ${formatPerformance(latest.indication)} · ${classifyPerformance(latest.indication).name}`;
 }
 
 export function keyRow({ key, latest }, { from, canIndicate }) {

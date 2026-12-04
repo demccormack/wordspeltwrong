@@ -28,8 +28,11 @@ import {
 } from "../../app/javascript/lib/visitor_store.js";
 
 const DAY = "2026-03-10";
-const at = (minutes, day = DAY) =>
-  `${day}T${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}:00.000Z`;
+// Local-time timestamps keep the derived calendar day independent of the test machine's zone.
+const at = (minutes, day = DAY) => {
+  const [year, month, date] = day.split("-").map(Number);
+  return new Date(year, month - 1, date, 12, minutes).toISOString();
+};
 
 let counter = 0;
 const draftOf = ({ keyId, keyName, performance = 110, confidence = 3 }) => ({
@@ -41,8 +44,7 @@ const indicate = (kpis, draft, options = {}) => {
   counter += 1;
   return completeKpi(kpis, draftOf(draft), {
     ids: { kpi: `kpi-${counter}`, key: `key-${counter}` },
-    at: options.at ?? at(counter),
-    day: options.day ?? DAY,
+    at: options.at ?? at(counter, options.day),
   });
 };
 const must = (result) => {
@@ -97,10 +99,10 @@ test("completing key performance indications counts each one exactly once", () =
   assert.equal(totalIndicated(kpis), 2);
   assert.equal(kpis.keys.length, 1);
   assert.equal(
-    kpis.completed[0].indication.classification,
+    classifyPerformance(kpis.completed[0].indication).name,
     "Performance not detected",
   );
-  assert.equal(kpis.completed[0].endorsement.confidence, 3);
+  assert.equal(kpis.completed[0].endorsement, 3);
 });
 
 test("a new key is only committed by a successful submission", () => {
@@ -195,9 +197,9 @@ test("key popularity is by count, ties broken by the most recent", () => {
     ],
   );
   assert.equal(topKeys(kpis, 1).length, 1);
-  assert.equal(stats[0].latest.indication.performance, 150);
-  assert.equal(stats[1].latest.indication.performance, 42);
-  assert.equal(historyNewestFirst(kpis)[0].indication.performance, 150);
+  assert.equal(stats[0].latest.indication, 150);
+  assert.equal(stats[1].latest.indication, 42);
+  assert.equal(historyNewestFirst(kpis)[0].indication, 150);
   assert.equal(historyNewestFirst(kpis).at(-1).at, at(1, days[0]));
 });
 
@@ -230,7 +232,7 @@ test("three key performance indications per day, replenished the next day", () =
 
 test("replaying a submission is rejected as a duplicate", () => {
   const ids = { kpi: "kpi-same", key: "key-same" };
-  const options = { ids, at: at(1), day: DAY };
+  const options = { ids, at: at(1) };
   const draft = draftOf({ keyName: "Synergy", confidence: 5 });
   const first = completeKpi(emptyKpis(), draft, options);
   assert.ok(first.ok);
@@ -283,11 +285,11 @@ test("key performance indications persist and invalid records are rejected", () 
 
   for (const damage of [
     (kpis) => (kpis.completed[0].keyId = "missing"),
-    (kpis) => (kpis.completed[0].indication.performance = 201),
-    (kpis) => (kpis.completed[0].endorsement.confidence = 6),
+    (kpis) => (kpis.completed[0].indication = 201),
+    (kpis) => (kpis.completed[0].endorsement = 6),
     (kpis) => kpis.completed.push({ ...kpis.completed[0] }),
     (kpis) => kpis.keys.push({ ...kpis.keys[0] }),
-    (kpis) => (kpis.completed[0].day = "yesterday"),
+    (kpis) => (kpis.completed[0].at = "yesterday"),
   ]) {
     const broken = structuredClone(state);
     damage(broken.kpis);

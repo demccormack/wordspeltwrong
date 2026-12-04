@@ -85,19 +85,13 @@ const validKpis = (kpis) => {
     !kpiIds.has(kpi.id) &&
     kpiIds.add(kpi.id) &&
     keyIds.has(kpi.keyId) &&
-    kpi.indication &&
-    Number.isInteger(kpi.indication.performance) &&
-    kpi.indication.performance >= 0 &&
-    kpi.indication.performance <= 200 &&
-    typeof kpi.indication.classification === "string" &&
-    kpi.indication.classification.length <= 60 &&
-    kpi.endorsement &&
-    Number.isInteger(kpi.endorsement.confidence) &&
-    kpi.endorsement.confidence >= 1 &&
-    kpi.endorsement.confidence <= 5 &&
-    validTimestamp(kpi.at) &&
-    typeof kpi.day === "string" &&
-    /^\d{4}-\d{2}-\d{2}$/.test(kpi.day);
+    Number.isInteger(kpi.indication) &&
+    kpi.indication >= 0 &&
+    kpi.indication <= 200 &&
+    Number.isInteger(kpi.endorsement) &&
+    kpi.endorsement >= 1 &&
+    kpi.endorsement <= 5 &&
+    validTimestamp(kpi.at);
   return kpis.keys.every(validKey) && kpis.completed.every(validKpi);
 };
 

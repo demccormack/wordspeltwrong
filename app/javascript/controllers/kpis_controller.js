@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus";
 import { STORAGE_KEY, VisitorStore } from "lib/visitor_store";
 import {
+  classifyPerformance,
   DAILY_ALLOWANCE,
   MAX_KEYS,
   capacityPercent,
@@ -126,14 +127,14 @@ export default class extends Controller {
           keyById(this.state.kpis, kpi.keyId)?.name ?? "Unknown key";
         const detail = document.createElement("p");
         detail.className = "text-sm text-slate-600";
-        detail.textContent = `${kpi.indication.classification} · ${confidenceName(kpi.endorsement.confidence)}`;
+        detail.textContent = `${classifyPerformance(kpi.indication).name} · ${confidenceName(kpi.endorsement)}`;
         const date = document.createElement("p");
         date.className = "text-sm text-slate-500";
         date.textContent = formatDateTime(kpi.at);
         copy.append(name, detail, date);
         const performance = document.createElement("p");
         performance.className = "text-2xl font-extrabold text-brand-700";
-        performance.textContent = formatPerformance(kpi.indication.performance);
+        performance.textContent = formatPerformance(kpi.indication);
         item.append(copy, performance);
         return item;
       }),
