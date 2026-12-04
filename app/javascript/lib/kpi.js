@@ -96,7 +96,7 @@ export const findKeyByName = (kpis, name) => {
     : undefined;
 };
 
-export const canIdentifyKey = (kpis) => kpis.keys.length < MAX_KEYS;
+export const canLocateKey = (kpis) => kpis.keys.length < MAX_KEYS;
 
 export const availableSuggestions = (kpis) =>
   SUGGESTED_KEYS.filter((name) => !findKeyByName(kpis, name));
@@ -182,7 +182,7 @@ export function completeKpi(
     const name = normaliseKeyName(location.keyName);
     key = findKeyByName(kpis, name);
     if (!key && name) {
-      if (!canIdentifyKey(kpis)) return { ok: false, reason: "key-limit" };
+      if (!canLocateKey(kpis)) return { ok: false, reason: "key-limit" };
       key = { id: ids.key, name, createdAt: at };
       keys = [...keys, key];
     }

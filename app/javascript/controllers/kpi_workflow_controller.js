@@ -5,7 +5,7 @@ import {
   DAILY_ALLOWANCE,
   DEFAULT_PERFORMANCE,
   availableSuggestions,
-  canIdentifyKey,
+  canLocateKey,
   capacityPercent,
   findKeyByName,
   keyById,
@@ -19,7 +19,7 @@ import { localDay } from "lib/flatness";
 import { loadOnboardedVisitor } from "lib/kpi_view";
 
 const LIMIT_MESSAGE =
-  "You have reached your maximum key identification capacity. Please direct your strategic attention towards an existing key.";
+  "You have reached your maximum key location capacity. Please direct your strategic attention towards an existing key.";
 
 const newId = (prefix) =>
   `${prefix}-${globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`}`;
@@ -27,7 +27,7 @@ const newId = (prefix) =>
 const choiceClasses =
   "block rounded-xl border border-brand-100 bg-surface p-3 font-semibold break-words transition peer-checked:border-brand-600 peer-checked:bg-brand-50 peer-checked:ring-2 peer-checked:ring-brand-600 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-600 hover:bg-brand-50";
 
-// One workflow serves every entry point: ?key=<id> skips key identification and ?from=
+// One workflow serves every entry point: ?key=<id> skips key location and ?from=
 // (handled server-side) decides which return action is prominent.
 export default class extends Controller {
   static targets = [
@@ -146,9 +146,9 @@ export default class extends Controller {
       }),
     );
 
-    const canIdentify = canIdentifyKey(kpis);
-    this.newKeyBlockTarget.hidden = !canIdentify;
-    this.limitMessageTarget.hidden = canIdentify;
+    const canLocate = canLocateKey(kpis);
+    this.newKeyBlockTarget.hidden = !canLocate;
+    this.limitMessageTarget.hidden = canLocate;
     this.limitMessageTarget.textContent = LIMIT_MESSAGE;
     this.suggestionsTarget.replaceChildren(
       ...availableSuggestions(kpis).map((name) => {
@@ -258,11 +258,11 @@ export default class extends Controller {
       if (existing) {
         location = { keyId: existing.id };
       } else if (!name) {
-        this.locationErrorTarget.textContent = canIdentifyKey(kpis)
-          ? "Please identify a key to continue."
-          : "Please select one of your identified keys to continue.";
+        this.locationErrorTarget.textContent = canLocateKey(kpis)
+          ? "Please locate a key to continue."
+          : "Please select one of your located keys to continue.";
         return;
-      } else if (!canIdentifyKey(kpis)) {
+      } else if (!canLocateKey(kpis)) {
         this.locationErrorTarget.textContent = LIMIT_MESSAGE;
         return;
       } else {

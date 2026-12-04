@@ -25,7 +25,7 @@ RSpec.describe "Key performance completed", type: :system do
 
   it "walks through the full workflow and reflects the result everywhere" do
     onboard
-    expect(page).to have_content("No keys have been identified yet.")
+    expect(page).to have_content("No keys have been located yet.")
     expect(page).to have_content("3 of 3 key performance indications remaining today")
     expect(page).to have_no_content("Stakeholder alignment")
     expect(page).to have_no_content("Meetings avoided")
@@ -34,9 +34,9 @@ RSpec.describe "Key performance completed", type: :system do
     expect(page).to have_css("h1", text: "What is key to your organisation?")
     expect(page).to have_content("Step 1 of 3")
     click_button "Locate"
-    expect(page).to have_content("Please identify a key to continue.")
+    expect(page).to have_content("Please locate a key to continue.")
     click_button "Synergy"
-    expect(page).to have_field("Identify a new key", with: "Synergy")
+    expect(page).to have_field("Locate a new key", with: "Synergy")
     click_button "Locate"
 
     expect(page).to have_css("h1", text: "To what extent is your key performing?")
@@ -58,7 +58,7 @@ RSpec.describe "Key performance completed", type: :system do
     click_button "Back"
     expect(page).to have_css("[role=slider][aria-valuenow='0']")
     click_button "Back"
-    expect(page).to have_field("Identify a new key", with: "Synergy")
+    expect(page).to have_field("Locate a new key", with: "Synergy")
     expect(stored_kpis["completed"]).to eq([])
     click_button "Locate"
     click_button "Indicate"
@@ -90,7 +90,7 @@ RSpec.describe "Key performance completed", type: :system do
     expect(page).to have_content("Performance not detected")
   end
 
-  it "bypasses key identification for an existing key and enforces the daily allowance" do
+  it "bypasses key location for an existing key and enforces the daily allowance" do
     onboard
     click_link "Indicate your first key performance"
     click_button "Forward momentum"
@@ -136,7 +136,7 @@ RSpec.describe "Key performance completed", type: :system do
     expect(stored_kpis["completed"].length).to eq(3)
   end
 
-  it "limits identified keys to five while keeping existing keys usable" do
+  it "limits located keys to five while keeping existing keys usable" do
     onboard
     page.execute_script(<<~JS)
       const state = JSON.parse(localStorage.getItem('wordspeltwrong.visitor'));
@@ -151,10 +151,10 @@ RSpec.describe "Key performance completed", type: :system do
     visit kpis_path
     expect(page).to have_content("5 of 5")
     click_link "Indicate key performance", exact: true
-    expect(page).to have_content("You have reached your maximum key identification capacity.")
-    expect(page).to have_no_field("Identify a new key")
+    expect(page).to have_content("You have reached your maximum key location capacity.")
+    expect(page).to have_no_field("Locate a new key")
     click_button "Locate"
-    expect(page).to have_content("Please select one of your identified keys to continue.")
+    expect(page).to have_content("Please select one of your located keys to continue.")
     find("label", text: "Three").click
     click_button "Locate"
     indicate
