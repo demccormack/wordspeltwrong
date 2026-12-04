@@ -47,10 +47,10 @@ export function keyRow({ key, latest }, { from, canIndicate }) {
     action.type = "button";
     action.disabled = true;
   }
-  action.append("Indicate");
+  action.append("Locate");
   const hidden = document.createElement("span");
   hidden.className = "sr-only";
-  hidden.textContent = ` key performance for ${key.name}`;
+  hidden.textContent = ` ${key.name}`;
   action.append(hidden);
 
   item.append(copy, action);

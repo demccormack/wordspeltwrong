@@ -98,7 +98,7 @@ RSpec.describe "Key performance indications", type: :system do
     indicate
     click_link "Return to dashboard"
 
-    click_link "Indicate key performance for Forward momentum"
+    click_link "Locate Forward momentum"
     expect(page).to have_content("Step 1 of 2")
     expect(page).to have_css("h1", text: "To what extent is your key performing?")
     expect(page).to have_css("p", text: "Forward momentum")
@@ -106,7 +106,7 @@ RSpec.describe "Key performance indications", type: :system do
     expect(page).to have_css("[data-experience-target=kpiTotal]", text: "1")
     expect(stored_kpis["indications"].length).to eq(1)
 
-    click_link "Indicate key performance for Forward momentum"
+    click_link "Locate Forward momentum"
     indicate(performance_keys: [ :page_up ])
     expect(page).to have_content("+1 KPI")
     click_button "Indicate another key performance"
@@ -122,7 +122,7 @@ RSpec.describe "Key performance indications", type: :system do
     click_link "Return to dashboard"
     expect(page).to have_css("[data-experience-target=kpiTotal]", text: "3")
     expect(page).to have_content("Peak KPI capacity achieved")
-    expect(page).to have_button("Indicate key performance for Forward momentum", disabled: true)
+    expect(page).to have_button("Locate Forward momentum", disabled: true)
 
     click_link "View all KPIs"
     expect(page).to have_content("100%")
