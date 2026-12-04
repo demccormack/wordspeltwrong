@@ -18,9 +18,9 @@ RSpec.describe "Key performance indications", type: :system do
 
   def indicate(performance_keys: [], confidence: "Strategically confident")
     find("[role=slider]").send_keys(*performance_keys) if performance_keys.any?
-    click_button "Confirm key performance"
+    click_button "Indicate key performance"
     find("label", text: confidence).click
-    click_button "Submit key performance indication"
+    click_button "Endorse key performance indication"
   end
 
   it "walks through the full workflow and reflects the result everywhere" do
@@ -33,11 +33,11 @@ RSpec.describe "Key performance indications", type: :system do
     click_link "Indicate your first key performance"
     expect(page).to have_css("h1", text: "What is key to your organisation?")
     expect(page).to have_content("Step 1 of 3")
-    click_button "Identify key"
+    click_button "Locate key"
     expect(page).to have_content("Please identify a key to continue.")
     click_button "Synergy"
     expect(page).to have_field("Identify a new key", with: "Synergy")
-    click_button "Identify key"
+    click_button "Locate key"
 
     expect(page).to have_css("h1", text: "To what extent is your key performing?")
     expect(page).to have_content("Step 2 of 3")
@@ -51,19 +51,19 @@ RSpec.describe "Key performance indications", type: :system do
     find("[role=slider]").send_keys(:home)
     expect(page).to have_content("Performance not detected")
 
-    click_button "Confirm key performance"
+    click_button "Indicate key performance"
     expect(page).to have_css("h1", text: "How confident are you in your key performance indication?")
-    click_button "Submit key performance indication"
+    click_button "Endorse key performance indication"
     expect(page).to have_content("Please select a confidence level to continue.")
     click_button "Back"
     expect(page).to have_css("[role=slider][aria-valuenow='0']")
     click_button "Back"
     expect(page).to have_field("Identify a new key", with: "Synergy")
     expect(stored_kpis["indications"]).to eq([])
-    click_button "Identify key"
-    click_button "Confirm key performance"
+    click_button "Locate key"
+    click_button "Indicate key performance"
     find("label", text: "As confident as sliced bread").click
-    click_button "Submit key performance indication"
+    click_button "Endorse key performance indication"
 
     expect(page).to have_css("h1", text: "Another key performance indicated!")
     expect(page).to have_content("+1 KPI")
@@ -94,7 +94,7 @@ RSpec.describe "Key performance indications", type: :system do
     onboard
     click_link "Indicate your first key performance"
     click_button "Forward momentum"
-    click_button "Identify key"
+    click_button "Locate key"
     indicate
     click_link "Return to dashboard"
 
@@ -113,7 +113,7 @@ RSpec.describe "Key performance indications", type: :system do
     expect(page).to have_css("h1", text: "What is key to your organisation?")
     expect(page).to have_css("[role=slider][aria-valuenow='100']", visible: :all)
     find("label", text: "Forward momentum").click
-    click_button "Identify key"
+    click_button "Locate key"
     indicate
     expect(page).to have_content("+1 KPI")
     expect(page).to have_content("3 of 3")
@@ -153,10 +153,10 @@ RSpec.describe "Key performance indications", type: :system do
     click_link "Indicate key performance", exact: true
     expect(page).to have_content("You have reached your maximum key identification capacity.")
     expect(page).to have_no_field("Identify a new key")
-    click_button "Identify key"
+    click_button "Locate key"
     expect(page).to have_content("Please select one of your identified keys to continue.")
     find("label", text: "Three").click
-    click_button "Identify key"
+    click_button "Locate key"
     indicate
     expect(page).to have_content("+1 KPI")
     expect(stored_kpis["keys"].length).to eq(5)
