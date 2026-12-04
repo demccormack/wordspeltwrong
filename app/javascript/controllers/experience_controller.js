@@ -12,6 +12,14 @@ import {
   recentHistory,
 } from "lib/flatness";
 
+import {
+  DAILY_ALLOWANCE,
+  remainingToday,
+  topKeys,
+  totalIndicated,
+} from "lib/kpi";
+import { keyRow } from "lib/kpi_view";
+
 const ACHIEVEMENTS = {
   "founding-stakeholder": {
     name: "Founding Stakeholder",
@@ -48,7 +56,11 @@ export default class extends Controller {
     "flatnessImprovement",
     "flattenButton",
     "flatnessHistory",
-    "meetingsValue",
+    "kpiTotal",
+    "kpiEmpty",
+    "kpiKeys",
+    "kpiExhausted",
+    "kpiAllowance",
     "notification",
     "notifications",
     "achievements",
@@ -210,7 +222,6 @@ export default class extends Controller {
       at: now.toISOString(),
       day: localDay(now),
     });
-    this.state.progress.meetingsAvoided += 1;
     const nextClassification = classification(before + 1);
     const recovery = flatness(before) < 0 && flatness(before + 1) >= 0;
     this.flatnessImprovementTarget.textContent = `+${formatImprovement(before)} mPc. Congratulations! You've eliminated 1% of your remaining hierarchical thickness. You're one step closer to the Crêpe Limit.`;
@@ -371,8 +382,7 @@ export default class extends Controller {
       item.textContent = `${new Date(event.at).toLocaleDateString("en-GB")} — ${event.type}`;
       this.flatnessHistoryTarget.append(item);
     });
-    this.meetingsValueTarget.textContent =
-      this.state.progress.meetingsAvoided || 0;
+    this.renderKpis(now);
     this.notificationTarget.replaceChildren();
     this.notificationsTarget.replaceChildren();
     this.state.notifications.forEach((message, index) => {
@@ -403,6 +413,21 @@ export default class extends Controller {
       item.append(title, description);
       this.achievementsTarget.append(item);
     });
+  }
+
+  renderKpis(now) {
+    const { kpis } = this.state;
+    const remaining = remainingToday(kpis, localDay(now));
+    const keys = topKeys(kpis);
+    this.kpiTotalTarget.textContent = totalIndicated(kpis);
+    this.kpiEmptyTarget.hidden = keys.length > 0;
+    this.kpiExhaustedTarget.hidden = remaining > 0;
+    this.kpiAllowanceTarget.textContent = `${remaining} of ${DAILY_ALLOWANCE} key performance indications remaining today`;
+    this.kpiKeysTarget.replaceChildren(
+      ...keys.map((stat) =>
+        keyRow(stat, { from: "dashboard", canIndicate: remaining > 0 }),
+      ),
+    );
   }
 
   renderProfile() {

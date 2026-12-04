@@ -7,6 +7,8 @@ Rails.application.routes.draw do
   get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker, defaults: { format: :js }
 
   root "pages#home"
+  get "kpis", to: "pages#kpis", as: :kpis
+  get "kpis/new", to: "pages#new_kpi", as: :new_kpi
   get "science-of-flatness", to: "pages#science_of_flatness", as: :science_of_flatness
 
   # Canonical, host-independent source code URL. Temporary, so the repository can move without breaking links.

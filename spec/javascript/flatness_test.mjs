@@ -21,7 +21,6 @@ const progress = () => ({
   establishedAt: new Date(start).toISOString(),
   flattenings: [],
   observedEntropy: 0,
-  meetingsAvoided: 0,
 });
 
 test("asymptotic flatness and unbounded dysfunction", () => {
@@ -57,7 +56,6 @@ test("a century without deliberate flattening is deeply subpancake", () => {
     establishedAt: "1926-01-01T00:00:00Z",
     flattenings: [],
     observedEntropy: 0,
-    meetingsAvoided: 0,
   };
   const count = effectiveCount(state, Date.parse("2026-01-01T00:00:00Z"));
   // 36,525 days = 5,217 complete weeks of Hierarchical Entropy.
@@ -150,7 +148,7 @@ test("visitor state persists, rejects incompatible state and resets", () => {
   assert.deepEqual(VisitorStore.load(), state);
   assert.equal(effectiveCount(VisitorStore.load().progress, start), 1);
   state.version = 1;
-  state.progress = { flatness: 75, meetingsAvoided: 2 };
+  state.progress = { flatness: 75 };
   saved = JSON.stringify(state);
   assert.equal(VisitorStore.load(), null);
   assert.equal(saved, null);
@@ -175,7 +173,7 @@ test("migrates version 2 state without losing progress", () => {
   delete old.preferences;
   saved = JSON.stringify(old);
   const migrated = VisitorStore.load();
-  assert.equal(migrated.version, 3);
+  assert.equal(migrated.version, 4);
   assert.equal(migrated.profile.firstName, "Taylor");
   assert.equal(migrated.preferences.installPromptDismissed, false);
 });

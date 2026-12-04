@@ -1,5 +1,5 @@
 export const STORAGE_KEY = "wordspeltwrong.visitor";
-export const CURRENT_VERSION = 3;
+export const CURRENT_VERSION = 4;
 
 const emptyState = (now = new Date()) => ({
   version: CURRENT_VERSION,
@@ -15,8 +15,8 @@ const emptyState = (now = new Date()) => ({
     establishedAt: now.toISOString(),
     flattenings: [],
     observedEntropy: 0,
-    meetingsAvoided: 0,
   },
+  kpis: { keys: [], indications: [] },
   achievements: [],
   notifications: [],
   preferences: { installPromptDismissed: false },
@@ -28,6 +28,12 @@ const MIGRATIONS = {
     ...state,
     version: 3,
     preferences: { installPromptDismissed: false },
+  }),
+  4: ({ progress: { meetingsAvoided: _removed, ...progress }, ...state }) => ({
+    ...state,
+    version: 4,
+    progress,
+    kpis: { keys: [], indications: [] },
   }),
 };
 
@@ -46,6 +52,53 @@ const availableStorage = () => {
   } catch {
     return null;
   }
+};
+
+// Limits mirror lib/kpi.js, which cannot be imported here because this module is also loaded by Node tests.
+const validKpis = (kpis) => {
+  if (
+    !kpis ||
+    !Array.isArray(kpis.keys) ||
+    !Array.isArray(kpis.indications) ||
+    kpis.keys.length > 5 ||
+    kpis.indications.length > 5000
+  )
+    return false;
+  const keyIds = new Set();
+  const validKey = (key) =>
+    key &&
+    typeof key.id === "string" &&
+    key.id.length > 0 &&
+    key.id.length <= 60 &&
+    !keyIds.has(key.id) &&
+    keyIds.add(key.id) &&
+    typeof key.name === "string" &&
+    key.name.length > 0 &&
+    key.name.length <= 40 &&
+    typeof key.createdAt === "string" &&
+    Number.isFinite(Date.parse(key.createdAt));
+  const indicationIds = new Set();
+  const validIndication = (indication) =>
+    indication &&
+    typeof indication.id === "string" &&
+    indication.id.length > 0 &&
+    indication.id.length <= 60 &&
+    !indicationIds.has(indication.id) &&
+    indicationIds.add(indication.id) &&
+    keyIds.has(indication.keyId) &&
+    Number.isInteger(indication.performance) &&
+    indication.performance >= 0 &&
+    indication.performance <= 200 &&
+    typeof indication.classification === "string" &&
+    indication.classification.length <= 60 &&
+    Number.isInteger(indication.confidence) &&
+    indication.confidence >= 1 &&
+    indication.confidence <= 5 &&
+    typeof indication.at === "string" &&
+    Number.isFinite(Date.parse(indication.at)) &&
+    typeof indication.day === "string" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(indication.day);
+  return kpis.keys.every(validKey) && kpis.indications.every(validIndication);
 };
 
 const validState = (state) =>
@@ -77,8 +130,7 @@ const validState = (state) =>
   ) &&
   Number.isSafeInteger(state.progress.observedEntropy) &&
   state.progress.observedEntropy >= 0 &&
-  Number.isInteger(state.progress.meetingsAvoided) &&
-  state.progress.meetingsAvoided >= 0 &&
+  validKpis(state.kpis) &&
   Array.isArray(state.achievements) &&
   state.achievements.length <= 10 &&
   state.achievements.every((achievement) => typeof achievement === "string") &&

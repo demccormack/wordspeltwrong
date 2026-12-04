@@ -1,0 +1,54 @@
+<% content_for :title, "Key Performance Indications | WordSpeltWrong" %>
+<% content_for :head, tag.meta(name: "turbo-cache-control", content: "no-preview") %>
+<div data-controller="kpis" hidden data-kpis-target="content" class="space-y-6">
+  <header>
+    <%= link_to "← Back to dashboard", root_path, class: "font-semibold text-brand-700 underline" %>
+    <div class="mt-6 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="text-sm font-bold uppercase tracking-widest text-flat-500">Performance management</p>
+        <h1 class="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Key Performance Indications</h1>
+        <p class="mt-2 text-slate-600">Gain actionable insights into your key performance indication activity.</p>
+      </div>
+      <%= link_to "Indicate key performance", new_kpi_path(from: "kpis"), class: "btn-primary", data: { kpis_target: "indicate" } %>
+    </div>
+  </header>
+
+  <div data-kpis-target="exhausted" hidden class="rounded-2xl border border-brand-100 bg-brand-50 p-5 text-brand-700">
+    <h2 class="text-lg font-bold">Peak KPI capacity achieved</h2>
+    <p class="mt-1">You have maximised today's measurable contribution. Please refrain from further key performance indication until tomorrow.</p>
+  </div>
+
+  <div class="grid gap-4 md:grid-cols-3">
+    <article class="card">
+      <p class="text-sm font-semibold text-slate-500">Key performances indicated</p>
+      <p class="mt-2 text-4xl font-extrabold text-brand-700" data-kpis-target="total">0</p>
+    </article>
+    <article class="card">
+      <p class="text-sm font-semibold text-slate-500">Unique keys identified</p>
+      <p class="mt-2 text-4xl font-extrabold text-brand-700"><span data-kpis-target="keyCount">0</span><span class="text-xl"> of <span data-kpis-target="keyLimit">5</span></span></p>
+    </article>
+    <article class="card">
+      <p class="text-sm font-semibold text-slate-500">Daily KPI capacity utilisation</p>
+      <p class="mt-2 text-4xl font-extrabold text-brand-700" data-kpis-target="capacity">0%</p>
+      <div class="mt-3 h-3 overflow-hidden rounded-full bg-brand-100" role="progressbar" aria-label="Daily KPI capacity utilisation" aria-valuemin="0" aria-valuemax="100" data-kpis-target="capacityBar">
+        <div class="h-full rounded-full bg-gradient-to-r from-brand-600 to-flat-500" style="width: 0%" data-kpis-target="capacityFill"></div>
+      </div>
+      <p class="mt-2 text-sm text-slate-500" data-kpis-target="allowance"></p>
+    </article>
+  </div>
+
+  <section class="card">
+    <h2 class="text-xl font-bold">Your keys</h2>
+    <p class="mt-1 text-slate-600">Indicate the performance of any identified key directly.</p>
+    <p class="mt-4 text-slate-600" data-kpis-target="keysEmpty" hidden>No keys have been identified yet. Your first key performance indication will identify one.</p>
+    <ul class="mt-4 grid gap-3 md:grid-cols-2" data-kpis-target="keys"></ul>
+  </section>
+
+  <section class="card">
+    <h2 class="text-xl font-bold">Key performance indication history</h2>
+    <p class="mt-1 text-slate-600">Every key performance you have indicated, most recent first.</p>
+    <p class="mt-4 text-slate-600" data-kpis-target="historyEmpty" hidden>Your history will appear here after your first key performance indication.</p>
+    <ol class="mt-4 space-y-3" data-kpis-target="history"></ol>
+    <button type="button" class="btn-secondary mt-4" hidden data-kpis-target="more" data-action="kpis#showMore">Show more history</button>
+  </section>
+</div>
