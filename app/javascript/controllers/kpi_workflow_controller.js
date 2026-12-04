@@ -71,8 +71,8 @@ export default class extends Controller {
     this.attempt = {
       ids: { kpi: newId("kpi"), key: newId("key") },
       location: preset ? { keyId: preset } : null,
-      indication: { performance: DEFAULT_PERFORMANCE },
-      endorsement: { confidence: null },
+      indication: DEFAULT_PERFORMANCE,
+      endorsement: null,
       completed: false,
     };
     this.submitting = false;
@@ -274,7 +274,7 @@ export default class extends Controller {
   }
 
   indicationChanged(event) {
-    if (this.attempt) this.attempt.indication.performance = event.detail.value;
+    if (this.attempt) this.attempt.indication = event.detail.value;
   }
 
   indicate() {
@@ -282,7 +282,7 @@ export default class extends Controller {
   }
 
   endorsementChosen(event) {
-    this.attempt.endorsement.confidence = Number(event.target.value);
+    this.attempt.endorsement = Number(event.target.value);
     this.endorsementErrorTarget.textContent = "";
   }
 
@@ -303,7 +303,7 @@ export default class extends Controller {
   endorse(event) {
     event.preventDefault();
     if (this.submitting || this.attempt.completed) return;
-    if (!this.attempt.endorsement.confidence) {
+    if (!this.attempt.endorsement) {
       this.endorsementErrorTarget.textContent =
         "Please select a confidence level to continue.";
       return;

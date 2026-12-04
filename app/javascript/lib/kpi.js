@@ -173,11 +173,9 @@ export function completeKpi(
     return { ok: false, reason: "allowance" };
   if (kpis.completed.length >= MAX_COMPLETED)
     return { ok: false, reason: "history-full" };
-  if (!validPerformance(indication.performance))
+  if (!validPerformance(indication))
     return { ok: false, reason: "invalid-indication" };
-  if (
-    !CONFIDENCE_LEVELS.some((entry) => entry.level === endorsement.confidence)
-  )
+  if (!CONFIDENCE_LEVELS.some((entry) => entry.level === endorsement))
     return { ok: false, reason: "invalid-endorsement" };
 
   let key;
@@ -198,8 +196,8 @@ export function completeKpi(
   const kpi = {
     id: ids.kpi,
     keyId: key.id,
-    indication: indication.performance,
-    endorsement: endorsement.confidence,
+    indication,
+    endorsement,
     at,
   };
   return {

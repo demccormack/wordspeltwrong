@@ -37,8 +37,8 @@ const at = (minutes, day = DAY) => {
 let counter = 0;
 const draftOf = ({ keyId, keyName, performance = 110, confidence = 3 }) => ({
   location: keyId ? { keyId } : { keyName },
-  indication: { performance },
-  endorsement: { confidence },
+  indication: performance,
+  endorsement: confidence,
 });
 const indicate = (kpis, draft, options = {}) => {
   counter += 1;
