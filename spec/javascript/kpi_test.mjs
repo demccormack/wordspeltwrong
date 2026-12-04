@@ -42,10 +42,14 @@ const draftOf = ({ keyId, keyName, performance = 110, confidence = 3 }) => ({
 });
 const indicate = (kpis, draft, options = {}) => {
   counter += 1;
-  return completeKpi(kpis, draftOf(draft), {
-    ids: { kpi: `kpi-${counter}`, key: `key-${counter}` },
-    at: options.at ?? at(counter, options.day),
-  });
+  return completeKpi(
+    kpis,
+    { id: `kpi-${counter}`, ...draftOf(draft) },
+    {
+      newKeyId: `key-${counter}`,
+      at: options.at ?? at(counter, options.day),
+    },
+  );
 };
 const must = (result) => {
   assert.ok(result.ok, `expected success, got ${result.reason}`);
@@ -231,9 +235,11 @@ test("three key performance indications per day, replenished the next day", () =
 });
 
 test("replaying a submission is rejected as a duplicate", () => {
-  const ids = { kpi: "kpi-same", key: "key-same" };
-  const options = { ids, at: at(1) };
-  const draft = draftOf({ keyName: "Synergy", confidence: 5 });
+  const options = { newKeyId: "key-same", at: at(1) };
+  const draft = {
+    id: "kpi-same",
+    ...draftOf({ keyName: "Synergy", confidence: 5 }),
+  };
   const first = completeKpi(emptyKpis(), draft, options);
   assert.ok(first.ok);
   const second = completeKpi(first.kpis, draft, options);

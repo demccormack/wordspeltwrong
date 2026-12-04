@@ -161,13 +161,13 @@ export const capacityPercent = (kpis, day) =>
 
 // Completes a KPI from its three workflow outcomes: where the key was located, the
 // indication of its performance and the endorsement of that indication. Nothing is
-// mutated. Each workflow attempt carries its own ids, so replaying one is a duplicate.
+// mutated. Each workflow attempt carries its own id, so replaying one is a duplicate.
 export function completeKpi(
   kpis,
-  { location, indication, endorsement },
-  { ids, at },
+  { id, location, indication, endorsement },
+  { at, newKeyId },
 ) {
-  if (kpis.completed.some((kpi) => kpi.id === ids.kpi))
+  if (kpis.completed.some((kpi) => kpi.id === id))
     return { ok: false, reason: "duplicate" };
   if (remainingToday(kpis, dayOf(at)) === 0)
     return { ok: false, reason: "allowance" };
@@ -187,14 +187,14 @@ export function completeKpi(
     key = findKeyByName(kpis, name);
     if (!key && name) {
       if (!canLocateKey(kpis)) return { ok: false, reason: "key-limit" };
-      key = { id: ids.key, name, createdAt: at };
+      key = { id: newKeyId, name, createdAt: at };
       keys = [...keys, key];
     }
   }
   if (!key) return { ok: false, reason: "invalid-location" };
 
   const kpi = {
-    id: ids.kpi,
+    id,
     keyId: key.id,
     indication,
     endorsement,

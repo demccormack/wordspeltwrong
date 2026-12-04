@@ -69,7 +69,7 @@ export default class extends Controller {
     const preset =
       presetKeyId && keyById(this.state.kpis, presetKeyId) ? presetKeyId : null;
     this.attempt = {
-      ids: { kpi: newId("kpi"), key: newId("key") },
+      id: newId("kpi"),
       location: preset ? { keyId: preset } : null,
       indication: DEFAULT_PERFORMANCE,
       endorsement: null,
@@ -317,12 +317,12 @@ export default class extends Controller {
       window.location.replace("/");
       return;
     }
-    const { location, indication, endorsement, ids } = this.attempt;
+    const { id, location, indication, endorsement } = this.attempt;
     const now = new Date();
     const result = completeKpi(
       fresh.kpis,
-      { location, indication, endorsement },
-      { ids, at: now.toISOString() },
+      { id, location, indication, endorsement },
+      { at: now.toISOString(), newKeyId: newId("key") },
     );
 
     if (result.ok) {
