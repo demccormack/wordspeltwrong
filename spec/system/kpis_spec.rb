@@ -30,7 +30,7 @@ RSpec.describe "Key performance indications", type: :system do
     expect(page).to have_no_content("Stakeholder alignment")
     expect(page).to have_no_content("Meetings avoided")
 
-    click_link "Indicate your first key performance"
+    click_link "Indicate KPI"
     expect(page).to have_css("h1", text: "What is key to your organisation?")
     expect(page).to have_content("Step 1 of 3")
     click_button "Locate"
@@ -95,7 +95,7 @@ RSpec.describe "Key performance indications", type: :system do
 
   it "bypasses key location for an existing key and enforces the daily allowance" do
     onboard
-    click_link "Indicate your first key performance"
+    click_link "Indicate KPI"
     fill_in "Locate a new key", with: "Forward momentum"
     click_button "Locate"
     indicate

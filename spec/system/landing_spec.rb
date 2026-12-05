@@ -47,9 +47,11 @@ RSpec.describe "Landing page", type: :system do
     expect(page).to have_content("Founding Stakeholder")
     expect(page).to have_content("Your progress is saved only in this browser")
 
+    expect(page).to have_content("One decisive action. A slightly more horizontal tomorrow.")
     click_button "Flatten by 1%"
     click_button "Confirm"
     expect(page).to have_content("732.70 mPc")
+    expect(page).to have_content("Systemic change takes time. Return tomorrow for your next opportunity.")
     expect(page).to have_content("+2.70 mPc")
     expect(page).to have_button("Flatten by 1%", disabled: true)
     expect(page).to have_content("Deliberate flattening")
