@@ -420,7 +420,7 @@ export default class extends Controller {
     const remaining = remainingToday(kpis, localDay(now));
     const keys = topKeys(kpis);
     this.kpiTotalTarget.textContent = totalIndicated(kpis);
-    this.kpiEmptyTarget.hidden = keys.length > 0;
+    this.kpiEmptyTargets.forEach((el) => (el.hidden = keys.length > 0));
     this.kpiExhaustedTarget.hidden = remaining > 0;
     this.kpiAllowanceTarget.textContent = `${remaining} of ${DAILY_ALLOWANCE} key performance indications remaining today`;
     this.kpiKeysTarget.replaceChildren(
