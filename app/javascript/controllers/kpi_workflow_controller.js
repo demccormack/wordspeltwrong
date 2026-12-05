@@ -195,6 +195,7 @@ export default class extends Controller {
   }
 
   focusHeading(name) {
+    window.scrollTo({ top: 0, behavior: "instant" });
     this.stepTargets
       .find((step) => step.dataset.step === name)
       ?.querySelector("h1")
