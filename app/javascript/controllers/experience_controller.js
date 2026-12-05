@@ -54,6 +54,7 @@ export default class extends Controller {
     "flatnessFill",
     "flatnessClassification",
     "flatnessImprovement",
+    "flatnessNote",
     "flattenButton",
     "flatnessHistory",
     "kpiTotal",
@@ -374,7 +375,11 @@ export default class extends Controller {
       `${formatFlatness(count)} mPc; ${classification(count)}`,
     );
     this.flatnessFillTarget.style.width = `${percentage}%`;
-    this.flattenButtonTarget.disabled = !canFlatten(this.state.progress, now);
+    const flattenable = canFlatten(this.state.progress, now);
+    this.flattenButtonTarget.disabled = !flattenable;
+    this.flatnessNoteTarget.textContent = flattenable
+      ? "One decisive action. A slightly more horizontal tomorrow."
+      : "Systemic change takes time. Return tomorrow for your next opportunity.";
     if (this.flattenButtonTarget.disabled) this.setFlatteningPending(false);
     this.flatnessHistoryTarget.replaceChildren();
     recentHistory(this.state.progress, now.getTime()).forEach((event) => {
