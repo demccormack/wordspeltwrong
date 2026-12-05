@@ -1,5 +1,5 @@
 export const STORAGE_KEY = "wordspeltwrong.visitor";
-export const CURRENT_VERSION = 3;
+export const CURRENT_VERSION = 4;
 
 const emptyState = (now = new Date()) => ({
   version: CURRENT_VERSION,
@@ -15,8 +15,8 @@ const emptyState = (now = new Date()) => ({
     establishedAt: now.toISOString(),
     flattenings: [],
     observedEntropy: 0,
-    meetingsAvoided: 0,
   },
+  kpis: { keys: [], completed: [] },
   achievements: [],
   notifications: [],
   preferences: { installPromptDismissed: false },
@@ -28,6 +28,12 @@ const MIGRATIONS = {
     ...state,
     version: 3,
     preferences: { installPromptDismissed: false },
+  }),
+  4: ({ progress: { meetingsAvoided: _removed, ...progress }, ...state }) => ({
+    ...state,
+    version: 4,
+    progress,
+    kpis: { keys: [], completed: [] },
   }),
 };
 
@@ -46,6 +52,47 @@ const availableStorage = () => {
   } catch {
     return null;
   }
+};
+
+// Limits mirror lib/kpi.js, which cannot be imported here because this module is also loaded by Node tests.
+const validKpis = (kpis) => {
+  if (
+    !kpis ||
+    !Array.isArray(kpis.keys) ||
+    !Array.isArray(kpis.completed) ||
+    kpis.keys.length > 5 ||
+    kpis.completed.length > 5000
+  )
+    return false;
+  const validId = (id) =>
+    typeof id === "string" && id.length > 0 && id.length <= 60;
+  const validTimestamp = (value) =>
+    typeof value === "string" && Number.isFinite(Date.parse(value));
+  const keyIds = new Set();
+  const validKey = (key) =>
+    key &&
+    validId(key.id) &&
+    !keyIds.has(key.id) &&
+    keyIds.add(key.id) &&
+    typeof key.name === "string" &&
+    key.name.length > 0 &&
+    key.name.length <= 40 &&
+    validTimestamp(key.createdAt);
+  const kpiIds = new Set();
+  const validKpi = (kpi) =>
+    kpi &&
+    validId(kpi.id) &&
+    !kpiIds.has(kpi.id) &&
+    kpiIds.add(kpi.id) &&
+    keyIds.has(kpi.keyId) &&
+    Number.isInteger(kpi.indication) &&
+    kpi.indication >= 0 &&
+    kpi.indication <= 200 &&
+    Number.isInteger(kpi.endorsement) &&
+    kpi.endorsement >= 1 &&
+    kpi.endorsement <= 5 &&
+    validTimestamp(kpi.at);
+  return kpis.keys.every(validKey) && kpis.completed.every(validKpi);
 };
 
 const validState = (state) =>
@@ -77,8 +124,7 @@ const validState = (state) =>
   ) &&
   Number.isSafeInteger(state.progress.observedEntropy) &&
   state.progress.observedEntropy >= 0 &&
-  Number.isInteger(state.progress.meetingsAvoided) &&
-  state.progress.meetingsAvoided >= 0 &&
+  validKpis(state.kpis) &&
   Array.isArray(state.achievements) &&
   state.achievements.length <= 10 &&
   state.achievements.every((achievement) => typeof achievement === "string") &&

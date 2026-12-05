@@ -41,6 +41,25 @@ RSpec.describe "Pages", type: :request do
     expect(response.body).to include(%(href="#{source_path}"))
   end
 
+  it "serves the KPIs page" do
+    get kpis_path
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Key Performance Indications", "Indicate key performance", "Key performance indication history")
+  end
+
+  it "serves the key performance indication workflow with the origin's return action prominent" do
+    get new_kpi_path(from: "dashboard")
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("What is key to your organisation?", "To what extent is your key performing?", "How confident are you in your key performance indication?", "Another key performance indicated!")
+    expect(response.body).to match(/class="btn-primary"[^>]*>Return to dashboard/)
+    expect(response.body).to match(/class="btn-secondary"[^>]*>Return to KPIs/)
+
+    get new_kpi_path(from: "elsewhere")
+    expect(response.body).to match(/class="btn-primary"[^>]*>Return to KPIs/)
+  end
+
   it "temporarily redirects the canonical source code URL to the repository" do
     get "/source"
 
