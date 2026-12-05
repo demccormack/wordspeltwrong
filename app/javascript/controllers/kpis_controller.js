@@ -22,7 +22,6 @@ export default class extends Controller {
   static targets = [
     "content",
     "indicate",
-    "exhausted",
     "total",
     "keyCount",
     "keyLimit",
@@ -83,8 +82,10 @@ export default class extends Controller {
     this.capacityTarget.textContent = `${percent}%`;
     this.capacityBarTarget.setAttribute("aria-valuenow", percent);
     this.capacityFillTarget.style.width = `${percent}%`;
-    this.allowanceTarget.textContent = `${remaining} of ${DAILY_ALLOWANCE} key performance indications remaining today`;
-    this.exhaustedTarget.hidden = remaining > 0;
+    this.allowanceTarget.textContent =
+      remaining > 0
+        ? `${remaining} of ${DAILY_ALLOWANCE} key performance indications remaining today`
+        : "Peak KPI capacity achieved. Please refrain from further key performance indication until tomorrow.";
     this.setIndicateEnabled(remaining > 0);
 
     const stats = keyStats(kpis);
