@@ -5,6 +5,7 @@ import {
   DAILY_ALLOWANCE,
   MAX_KEYS,
   availableSuggestions,
+  SUGGESTED_KEYS,
   capacityPercent,
   classifyPerformance,
   emptyKpis,
@@ -131,7 +132,9 @@ test("keys are unique regardless of case and spacing", () => {
   kpis = must(indicate(kpis, { keyName: "FORWARD MOMENTUM" }));
   assert.equal(kpis.keys.length, 1);
   assert.equal(findKeyByName(kpis, "forward momentum").id, kpis.keys[0].id);
-  assert.ok(!availableSuggestions(kpis).includes("Forward momentum"));
+  const suggestions = availableSuggestions(kpis, SUGGESTED_KEYS.length);
+  assert.equal(suggestions.length, SUGGESTED_KEYS.length - 1);
+  assert.ok(!suggestions.includes("Forward momentum"));
   assert.equal(normaliseKeyName("x".repeat(100)).length, 40);
 });
 
@@ -332,4 +335,15 @@ test("version 3 progress migrates, dropping meetings avoided", () => {
   assert.ok(!("meetingsAvoided" in migrated.progress));
   assert.deepEqual(migrated.kpis, emptyKpis());
   assert.ok(STORAGE_KEY);
+});
+
+test("only five unused suggestions are offered, chosen at random", () => {
+  const first = availableSuggestions(emptyKpis());
+  assert.equal(first.length, 5);
+  assert.equal(new Set(first).size, 5);
+  const reversed = availableSuggestions(emptyKpis(), 5, () => 0);
+  const unshuffled = availableSuggestions(emptyKpis(), 5, () => 0.999);
+  assert.notDeepEqual(reversed, unshuffled);
+  const kpis = must(indicate(emptyKpis(), { keyName: reversed[0] }));
+  assert.ok(!availableSuggestions(kpis, 100).includes(reversed[0]));
 });

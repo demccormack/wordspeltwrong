@@ -98,8 +98,21 @@ export const findKeyByName = (kpis, name) => {
 
 export const canLocateKey = (kpis) => kpis.keys.length < MAX_KEYS;
 
-export const availableSuggestions = (kpis) =>
-  SUGGESTED_KEYS.filter((name) => !findKeyByName(kpis, name));
+export const SUGGESTION_COUNT = 5;
+
+// A random subset of the suggestions the visitor hasn't already located.
+export function availableSuggestions(
+  kpis,
+  count = SUGGESTION_COUNT,
+  random = Math.random,
+) {
+  const pool = SUGGESTED_KEYS.filter((name) => !findKeyByName(kpis, name));
+  for (let i = pool.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, count);
+}
 
 export const totalIndicated = (kpis) => kpis.completed.length;
 

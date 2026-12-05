@@ -35,8 +35,11 @@ RSpec.describe "Key performance indications", type: :system do
     expect(page).to have_content("Step 1 of 3")
     click_button "Locate"
     expect(page).to have_content("Please locate a key to continue.")
-    click_button "Synergy"
-    expect(page).to have_field("Locate a new key", with: "Synergy")
+    expect(page).to have_css("[data-kpi-workflow-target=suggestions] button", count: 5)
+    chip = first("[data-kpi-workflow-target=suggestions] button")
+    suggestion = chip.text
+    chip.click
+    expect(page).to have_field("Locate a new key", with: suggestion)
     click_button "Locate"
 
     expect(page).to have_css("h1", text: "To what extent is your key performing?")
@@ -58,7 +61,7 @@ RSpec.describe "Key performance indications", type: :system do
     click_button "Back"
     expect(page).to have_css("[role=slider][aria-valuenow='0']")
     click_button "Back"
-    expect(page).to have_field("Locate a new key", with: "Synergy")
+    expect(page).to have_field("Locate a new key", with: suggestion)
     expect(stored_kpis["completed"]).to eq([])
     click_button "Locate"
     click_button "Indicate"
@@ -71,11 +74,11 @@ RSpec.describe "Key performance indications", type: :system do
     expect(page).to have_css("a.btn-primary", text: "Return to dashboard")
     expect(page).to have_css("a.btn-secondary", text: "Return to KPIs")
     kpis = stored_kpis
-    expect(kpis["keys"].map { it["name"] }).to eq([ "Synergy" ])
+    expect(kpis["keys"].map { it["name"] }).to eq([ suggestion ])
     expect(kpis["completed"].first).to include("indication" => 0, "endorsement" => 5)
 
     click_link "Return to dashboard"
-    expect(page).to have_content("Synergy")
+    expect(page).to have_content(suggestion)
     expect(page).to have_content("Latest: 0% · Performance not detected")
     expect(page).to have_content("2 of 3 key performance indications remaining today")
     expect(page).to have_css("[data-experience-target=kpiTotal]", text: "1")
@@ -93,7 +96,7 @@ RSpec.describe "Key performance indications", type: :system do
   it "bypasses key location for an existing key and enforces the daily allowance" do
     onboard
     click_link "Indicate your first key performance"
-    click_button "Forward momentum"
+    fill_in "Locate a new key", with: "Forward momentum"
     click_button "Locate"
     indicate
     click_link "Return to dashboard"
