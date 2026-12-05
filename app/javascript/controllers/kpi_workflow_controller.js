@@ -195,7 +195,10 @@ export default class extends Controller {
   }
 
   focusHeading(name) {
-    window.scrollTo({ top: 0, behavior: "instant" });
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    window.scrollTo({ top: 0, behavior: reduceMotion ? "instant" : "smooth" });
     this.stepTargets
       .find((step) => step.dataset.step === name)
       ?.querySelector("h1")
