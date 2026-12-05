@@ -225,7 +225,7 @@ export default class extends Controller {
     });
     const nextClassification = classification(before + 1);
     const recovery = flatness(before) < 0 && flatness(before + 1) >= 0;
-    this.flatnessImprovementTarget.textContent = `+${formatImprovement(before)} mPc. Congratulations! You've eliminated 1% of your remaining hierarchical thickness. You're one step closer to the Crêpe Limit.`;
+    this.flatnessImprovementTarget.textContent = `+${formatImprovement(before)} mPc. Congratulations! You've eliminated 1% of your remaining hierarchical thickness.`;
     if (recovery) {
       this.addNotification(
         "A significant organisational milestone: you have returned from the bread domain to the pancake domain.",
