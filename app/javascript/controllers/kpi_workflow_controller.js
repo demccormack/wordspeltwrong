@@ -17,6 +17,7 @@ import {
 } from "lib/kpi";
 import { localDay } from "lib/flatness";
 import { loadOnboardedVisitor } from "lib/kpi_view";
+import { cameFrom } from "lib/navigation";
 
 const LIMIT_MESSAGE =
   "You have reached your maximum key location capacity. Please direct your strategic attention towards an existing key.";
@@ -302,6 +303,21 @@ export default class extends Controller {
 
   another() {
     this.begin();
+  }
+
+  // Keep the finished workflow out of history so the back gesture doesn't land
+  // on it: step back when returning whence we came, otherwise the link's
+  // data-turbo-action="replace" swaps this entry for the destination.
+  leave(event) {
+    const modified =
+      event.button > 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey;
+    if (modified || !cameFrom(event.currentTarget.href)) return;
+    event.preventDefault();
+    window.history.back();
   }
 
   endorse(event) {
