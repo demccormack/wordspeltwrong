@@ -54,7 +54,9 @@ bin/bundler-audit     # gem vulnerabilities
 bin/importmap audit   # JS vulnerabilities
 ```
 
-CI (GitHub Actions) runs these checks on every pull request. The standalone
+CI (GitHub Actions) runs these checks on every pull request, except
+`bin/bundler-audit`: gem vulnerabilities are audited weekly instead, opening an
+issue rather than blocking unrelated pull requests. The standalone
 flatness tests additionally require Node.
 
 ## Generated assets

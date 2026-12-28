@@ -62,10 +62,10 @@ jobs:
 
       - name: Scan for common Rails security vulnerabilities using static analysis
         run: bin/brakeman --no-pager
-      
-      - name: Scan for known security vulnerabilities in gems used
-        run: bin/bundler-audit
-      
+
+      # Gem vulnerabilities are audited weekly by bundler_audit.yml, which opens an issue
+      # rather than blocking pull requests (including ones that fix other vulnerabilities).
+
   scan_js:
     runs-on: ubuntu-latest
 
