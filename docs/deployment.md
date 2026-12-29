@@ -124,7 +124,7 @@ After the first deployment, set the GHCR package visibility as you prefer under 
 
 Every push to `main` runs **Deploy**:
 
-1. The full CI suite runs (tests, RuboCop, Prettier, Brakeman, bundler-audit, importmap audit, Docker build and Kamal config validation). If anything fails, nothing is deployed.
+1. The full CI suite runs (tests, RuboCop, Prettier, Brakeman, Docker build and Kamal config validation). If anything fails, nothing is deployed.
 2. Kamal builds the production image on the GitHub runner (never on the Droplet), tags it with the commit SHA and pushes it to GHCR.
 3. Kamal starts the new container, waits for `/up` to pass Kamal Proxy's health check, then switches traffic. An unhealthy release never receives traffic.
 4. A final check confirms the public site is healthy.

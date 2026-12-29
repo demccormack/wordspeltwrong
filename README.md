@@ -50,12 +50,14 @@ node --test spec/javascript/*.mjs  # flatness, brand assets and local persistenc
 bin/rubocop           # lint (rubocop-rails-omakase)
 npx prettier@3 --check "app/javascript/**/*.js" ".vscode/*.json" "*.md" ".github/**/*.md"  # JS/JSON/Markdown formatting
 bin/brakeman          # security static analysis
-bin/bundler-audit     # gem vulnerabilities
 bin/importmap audit   # JS vulnerabilities
 ```
 
-CI (GitHub Actions) runs these checks on every pull request. The standalone
-flatness tests additionally require Node.
+CI (GitHub Actions) runs these checks on every pull request, except
+`bin/importmap audit` (and `bin/importmap outdated`): JavaScript vulnerabilities
+and outdated packages are checked weekly instead, opening an issue rather than
+blocking unrelated pull requests. Dependabot covers gem vulnerabilities and
+updates. The standalone flatness tests additionally require Node.
 
 ## Generated assets
 
