@@ -1,4 +1,4 @@
-name: Importmap outdated
+name: Importmap checks
 on:
   schedule:
     # Thursdays 02:00 UTC (15:00 in Auckland during daylight saving)
@@ -8,7 +8,7 @@ permissions:
   contents: read
   issues: write
 jobs:
-  outdated:
+  check:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -20,43 +20,69 @@ jobs:
           bundler-cache: true
 
       - name: Check for outdated JavaScript packages
-        id: check
+        id: outdated
         run: |
           bin/importmap outdated | tee outdated.txt
           if grep -q "No outdated packages found" outdated.txt; then
-            echo "outdated=false" >> "$GITHUB_OUTPUT"
+            echo "found=false" >> "$GITHUB_OUTPUT"
           else
-            echo "outdated=true" >> "$GITHUB_OUTPUT"
+            echo "found=true" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Check for vulnerable JavaScript packages
+        id: audit
+        run: |
+          if bin/importmap audit > audit.txt 2>&1; then
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          fi
+          cat audit.txt
+
       - name: Open or update an issue
-        if: ${{ steps.check.outputs.outdated == 'true' }}
+        if: ${{ steps.outdated.outputs.found == 'true' || steps.audit.outputs.found == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
+          OUTDATED: ${{ steps.outdated.outputs.found }}
+          VULNERABLE: ${{ steps.audit.outputs.found }}
         run: |
           label="importmap-outdated"
-          gh label create "$label" --description "Outdated importmap JavaScript packages" --color FBCA04 || true
+          gh label create "$label" --description "Outdated or vulnerable importmap JavaScript packages" --color FBCA04 || true
           {
-            echo "Some pinned JavaScript packages are outdated:"
-            echo
-            echo '```'
-            cat outdated.txt
-            echo '```'
-            echo
+            if [ "$VULNERABLE" = "true" ]; then
+              echo "## Known vulnerabilities"
+              echo
+              echo "Some pinned JavaScript packages have known security vulnerabilities:"
+              echo
+              echo '```'
+              cat audit.txt
+              echo '```'
+              echo
+            fi
+            if [ "$OUTDATED" = "true" ]; then
+              echo "## Outdated packages"
+              echo
+              echo "Some pinned JavaScript packages are outdated:"
+              echo
+              echo '```'
+              cat outdated.txt
+              echo '```'
+              echo
+            fi
             echo 'Update with `bin/importmap pin <package>`, then run the tests (including the system tests) before merging.'
           } > body.md
           existing=$(gh issue list --label "$label" --state open --json number --jq '.[0].number')
           if [ -n "$existing" ]; then
-            gh issue edit "$existing" --body-file body.md
+            gh issue edit "$existing" --title "Importmap packages need attention" --body-file body.md
           else
-            gh issue create --title "Outdated importmap packages" --label "$label" --assignee demccormack --body-file body.md
+            gh issue create --title "Importmap packages need attention" --label "$label" --assignee demccormack --body-file body.md
           fi
 
-      - name: Close the issue when everything is up to date
-        if: ${{ steps.check.outputs.outdated == 'false' }}
+      - name: Close the issue when everything is up to date and secure
+        if: ${{ steps.outdated.outputs.found == 'false' && steps.audit.outputs.found == 'false' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           for n in $(gh issue list --label importmap-outdated --state open --json number --jq '.[].number'); do
-            gh issue close "$n" --comment "All importmap packages are up to date."
+            gh issue close "$n" --comment "All importmap packages are up to date and free of known vulnerabilities."
           done
