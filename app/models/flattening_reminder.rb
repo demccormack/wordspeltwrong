@@ -51,6 +51,7 @@ class FlatteningReminder
     false
   rescue StandardError => error
     Rails.logger.warn("Flattening reminder #{@subscription.id} failed: #{error.class}")
+    release
     false
   end
 
@@ -67,5 +68,12 @@ class FlatteningReminder
       .where(id: @subscription.id)
       .where("last_delivered_on IS NULL OR last_delivered_on < ?", today)
       .update_all(last_delivered_on: today, updated_at: @now) == 1
+  end
+
+  # Hands a failed delivery back to later runs, which may retry it until the window closes.
+  def release
+    PushSubscription
+      .where(id: @subscription.id, last_delivered_on: @window.begin.to_date)
+      .update_all(last_delivered_on: @subscription.last_delivered_on)
   end
 end

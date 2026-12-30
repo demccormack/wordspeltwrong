@@ -104,6 +104,19 @@ RSpec.describe FlatteningReminder do
     expect(PushSubscription.count).to eq(2)
   end
 
+  it "retries a failed delivery later the same day" do
+    response = instance_double(Net::HTTPInternalServerError, body: "")
+    subscription = subscribe
+    allow(WebPush).to receive(:payload_send).and_raise(WebPush::PushServiceError.new(response, "fcm.googleapis.com"))
+    described_class.deliver_due(now: london_lunch)
+    allow(WebPush).to receive(:payload_send)
+
+    described_class.deliver_due(now: london_lunch + 5.minutes)
+
+    expect(WebPush).to have_received(:payload_send).twice
+    expect(subscription.reload.last_delivered_on).to eq(london_lunch.to_date)
+  end
+
   it "sends nothing without VAPID keys" do
     allow(Rails.configuration.x).to receive(:vapid).and_return(ActiveSupport::OrderedOptions.new)
     subscribe
