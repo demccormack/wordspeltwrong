@@ -20,7 +20,7 @@ RSpec.describe FlatteningReminder do
     expect(described_class::MESSAGES).to all(include(:title, :body))
   end
 
-  it "sends a randomly chosen reminder that expires at 8 pm local time" do
+  it "sends a randomly chosen reminder with a TTL ending at 8 pm local time" do
     subscription = subscribe
 
     described_class.deliver_due(now: london_lunch)
@@ -28,7 +28,6 @@ RSpec.describe FlatteningReminder do
     expect(WebPush).to have_received(:payload_send).once do |args|
       payload = JSON.parse(args[:message], symbolize_names: true)
       expect(described_class::MESSAGES).to include(payload.slice(:title, :body))
-      expect(payload[:expires_at]).to eq(Time.utc(2027, 1, 15, 20, 0).to_i * 1000)
       expect(args[:ttl]).to eq(7.hours + 40.minutes)
       expect(args[:endpoint]).to eq(subscription.endpoint)
       expect(args[:vapid]).to include(public_key: vapid_key.public_key, private_key: vapid_key.private_key)

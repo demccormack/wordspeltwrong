@@ -39,7 +39,7 @@ self.addEventListener("fetch", (event) => {
   );
 });
 
-// Daily flattening reminders. Late arrivals are discarded, as reminders expire at 8 pm local time.
+// Daily flattening reminders. The server's TTL makes the push service discard them after 8 pm local time.
 self.addEventListener("push", (event) => {
   let reminder;
   try {
@@ -47,7 +47,7 @@ self.addEventListener("push", (event) => {
   } catch {
     return;
   }
-  if (!reminder?.title || !(Date.now() < reminder.expires_at)) return;
+  if (!reminder?.title) return;
 
   event.waitUntil(
     self.registration.showNotification(reminder.title, {

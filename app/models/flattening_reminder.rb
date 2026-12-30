@@ -56,7 +56,7 @@ class FlatteningReminder
   end
 
   def payload
-    MESSAGES.sample.merge(expires_at: (@window.end.to_f * 1000).to_i)
+    MESSAGES.sample
   end
 
   private
