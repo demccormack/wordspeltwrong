@@ -173,9 +173,11 @@ test("migrates version 2 state without losing progress", () => {
   delete old.preferences;
   saved = JSON.stringify(old);
   const migrated = VisitorStore.load();
-  assert.equal(migrated.version, 4);
+  assert.equal(migrated.version, 5);
   assert.equal(migrated.profile.firstName, "Taylor");
   assert.equal(migrated.preferences.installPromptDismissed, false);
+  assert.equal(migrated.preferences.pushPromptDismissed, false);
+  assert.equal(migrated.preferences.pushRegistration, "");
 });
 
 test("install prompt is due after two flattenings until dismissed", () => {

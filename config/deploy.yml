@@ -9,6 +9,11 @@ servers:
   web:
     # Server address comes from the environment so it is not committed.
     - <%= ENV.fetch("DEPLOY_HOST") %>
+  # Sends daily flattening reminders as they fall due. It receives no web traffic.
+  scheduler:
+    hosts:
+      - <%= ENV.fetch("DEPLOY_HOST") %>
+    cmd: bin/rails push_notifications:schedule
 
 ssh:
   user: deploy

@@ -80,6 +80,15 @@ node script/generate_assets.mjs    # SVGs, PNG icons, partials and constants
 - Partials: `app/views/components/` (`button`, `card`, `notification`, `celebration`)
 - Confetti: `celebration` Stimulus controller (respects reduced motion)
 
+## Daily flattening reminders
+
+Visitors can opt in to a Web Push reminder at 12:15 pm in their own time zone. Subscriptions are anonymous `PushSubscription` records; the messages live in `FlatteningReminder`. Reminders need VAPID keys (see `.env.example`); without them the suggestion banner is hidden and nothing is sent. To send any reminders that are due, run:
+
+```sh
+bin/rails push_notifications:deliver   # once
+bin/rails push_notifications:schedule  # every five minutes, until stopped
+```
+
 ## Deployment and security
 
 Production runs on a DigitalOcean Droplet, deployed with Kamal from GitHub Actions. See [docs/deployment.md](docs/deployment.md) for provisioning, secrets, deployments, rollbacks and backups. To report a vulnerability, see [SECURITY.md](SECURITY.md).

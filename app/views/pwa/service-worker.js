@@ -38,3 +38,37 @@ self.addEventListener("fetch", (event) => {
       ),
   );
 });
+
+// Daily flattening reminders. Late arrivals are discarded, as reminders expire at 8 pm local time.
+self.addEventListener("push", (event) => {
+  let reminder;
+  try {
+    reminder = event.data?.json();
+  } catch {
+    return;
+  }
+  if (!reminder?.title || !(Date.now() < reminder.expires_at)) return;
+
+  event.waitUntil(
+    self.registration.showNotification(reminder.title, {
+      body: reminder.body,
+      icon: "/icon-192.png",
+      tag: "daily-flattening",
+    }),
+  );
+});
+
+// Every reminder leads to the dashboard, where the daily flattening happens.
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const dashboard = new URL("/", location.origin).href;
+
+  event.waitUntil(
+    self.clients
+      .matchAll({ type: "window", includeUncontrolled: true })
+      .then((windows) => {
+        const open = windows.find((client) => client.url === dashboard);
+        return open ? open.focus() : self.clients.openWindow(dashboard);
+      }),
+  );
+});
