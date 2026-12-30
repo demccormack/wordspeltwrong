@@ -137,6 +137,33 @@ RSpec.describe "Key performance indications", type: :system do
     expect(page).to have_css("h1", text: "Peak KPI capacity achieved")
     expect(page).to have_css("a.btn-primary", text: "Return to KPIs")
     expect(stored_kpis["completed"].length).to eq(3)
+
+    click_link "Return to dashboard"
+    expect(page).to have_css("[data-experience-target=kpiTotal]", text: "3")
+    page.go_back
+    expect(page).to have_css("h1", text: "Key Performance Indications")
+    expect(page).to have_no_css("h1", text: "Peak KPI capacity achieved")
+  end
+
+  it "steps back to where the visitor started rather than leaving the finished workflow in history" do
+    onboard
+    visit kpis_path
+    click_link "Indicate key performance", exact: true
+    fill_in "Locate a new key", with: "Forward momentum"
+    click_button "Locate"
+    indicate
+    expect(page).to have_content("+1 KPI")
+
+    click_link "Return to KPIs"
+    expect(page).to have_css("h1", text: "Key Performance Indications")
+    expect(page).to have_content("Forward momentum")
+    page.go_back
+    expect(page).to have_content("Key Performances Indicated")
+    expect(page).to have_current_path(root_path)
+
+    page.go_forward
+    expect(page).to have_css("h1", text: "Key Performance Indications")
+    expect(page).to have_current_path(kpis_path)
   end
 
   it "limits located keys to five while keeping existing keys usable" do

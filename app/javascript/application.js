@@ -2,5 +2,7 @@
 import "@hotwired/turbo-rails";
 import "controllers";
 import { registerServiceWorker } from "lib/install_prompt";
+import { trackNavigation } from "lib/navigation";
 
 registerServiceWorker();
+trackNavigation();
