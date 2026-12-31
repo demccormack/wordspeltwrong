@@ -37,7 +37,8 @@ export default class extends Controller {
       this.finish(
         "Commitment locked in. Your daily flatness reminder will arrive at 12:15 pm.",
       );
-    } catch {
+    } catch (error) {
+      console.error("Enabling push notifications failed", error);
       this.finish(
         "Your commitment could not be locked in just now. We’ll try again on your next visit.",
       );
