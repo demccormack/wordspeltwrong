@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Reboots Kamal Proxy on production from your own machine, so the server runs
+# the proxy version the installed Kamal expects. This causes a brief outage.
+#
+# Usage: bin/proxy-reboot [--probe]
+#
+#   --probe  log the site's HTTP status every 0.2s to tmp/downtime.log while
+#            the reboot runs, to measure the outage.
+#
+# Needs: the deploy SSH key loaded in your ssh-agent (ssh-add), config/master.key
+# and `gh auth login`. No secret values are written to disk.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+LOG=tmp/downtime.log
+mkdir -p tmp
+
+export DEPLOY_HOST="${DEPLOY_HOST:-wordspeltwrong.io}"
+
+# Kamal logs in to ghcr.io on the server; a GitHub CLI token is accepted for that.
+export KAMAL_REGISTRY_PASSWORD="${KAMAL_REGISTRY_PASSWORD:-$(gh auth token)}"
+export RAILS_MASTER_KEY="${RAILS_MASTER_KEY:-$(cat config/master.key)}"
+# Required by .kamal/secrets to load, but not used by a proxy reboot.
+export WORDSPELTWRONG_DATABASE_PASSWORD="${WORDSPELTWRONG_DATABASE_PASSWORD:-unused}"
+
+if ! ssh-add -l > /dev/null 2>&1; then
+  echo "No SSH keys in your agent. Run: ssh-add ~/.ssh/wordspeltwrong_deploy" >&2
+  exit 1
+fi
+
+probe_pid=""
+if [[ "${1:-}" == "--probe" ]]; then
+  : > "$LOG"
+  (
+    while true; do
+      printf '%s ' "$(date +%H:%M:%S)"
+      curl -s -o /dev/null -m 2 -w '%{http_code} %{time_total}s\n' https://wordspeltwrong.io/up || echo "FAIL"
+      sleep 0.2
+    done >> "$LOG"
+  ) &
+  probe_pid=$!
+  trap 'kill "$probe_pid" 2> /dev/null || true' EXIT
+  sleep 2
+fi
+
+bin/kamal proxy reboot -y
+
+if [[ -n "$probe_pid" ]]; then
+  sleep 5
+  echo
+  echo "Non-200 probes (the outage) from $LOG:"
+  grep -v ' 200 ' "$LOG" || echo "None: no downtime observed."
+fi
