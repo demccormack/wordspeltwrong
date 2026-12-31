@@ -1,5 +1,5 @@
 export const STORAGE_KEY = "wordspeltwrong.visitor";
-export const CURRENT_VERSION = 4;
+export const CURRENT_VERSION = 5;
 
 const emptyState = (now = new Date()) => ({
   version: CURRENT_VERSION,
@@ -19,7 +19,11 @@ const emptyState = (now = new Date()) => ({
   kpis: { keys: [], completed: [] },
   achievements: [],
   notifications: [],
-  preferences: { installPromptDismissed: false },
+  preferences: {
+    installPromptDismissed: false,
+    pushPromptDismissed: false,
+    pushRegistration: "",
+  },
 });
 
 // Each entry upgrades state from the version before it, so older progress survives.
@@ -34,6 +38,15 @@ const MIGRATIONS = {
     version: 4,
     progress,
     kpis: { keys: [], completed: [] },
+  }),
+  5: (state) => ({
+    ...state,
+    version: 5,
+    preferences: {
+      ...state.preferences,
+      pushPromptDismissed: false,
+      pushRegistration: "",
+    },
   }),
 };
 
@@ -130,6 +143,9 @@ const validState = (state) =>
   state.achievements.every((achievement) => typeof achievement === "string") &&
   state.preferences &&
   typeof state.preferences.installPromptDismissed === "boolean" &&
+  typeof state.preferences.pushPromptDismissed === "boolean" &&
+  typeof state.preferences.pushRegistration === "string" &&
+  state.preferences.pushRegistration.length <= 1200 &&
   Array.isArray(state.notifications) &&
   state.notifications.length <= 4 &&
   state.notifications.every(

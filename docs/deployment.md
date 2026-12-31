@@ -111,6 +111,16 @@ Set them with `gh secret set <NAME> --env production` (it prompts for the value,
 
 Workflows run with read-only repository permissions by default; only the deploy job is granted `packages: write`. The deploy workflow never runs on pull requests.
 
+**Daily flattening reminders** also need a VAPID key pair, kept in Rails credentials (encrypted with `RAILS_MASTER_KEY`), so no extra secret is required. Generate a pair with `bin/rails runner 'key = WebPush.generate_key; puts key.public_key, key.private_key'`, then add it with `bin/rails credentials:edit`:
+
+```yaml
+vapid:
+  public_key: <public key>
+  private_key: <private key>
+```
+
+Keep the same pair once reminders are live: changing it invalidates every existing subscription.
+
 ## 3. First deployment
 
 1. Merge to `main` (or open **Actions → Deploy → Run workflow**).
@@ -177,7 +187,11 @@ ssh deploy@<droplet-ip> "docker exec wordspeltwrong-db dropdb -U wordspeltwrong 
 
 **Future migration to managed PostgreSQL:** restore a dump into a managed instance, set `DATABASE_URL` (as a Kamal secret) or `DATABASE_HOST` to point at it, redeploy, then remove the `db` accessory.
 
-## 7. Logs and monitoring
+## 7. Scheduled reminders
+
+The `scheduler` role in `config/deploy.yml` runs `bin/rails push_notifications:schedule` in a second container from the same image. Every five minutes it sends the daily flattening reminders that are due (12:15 pm to 8 pm in each subscriber's time zone), records each delivery so it is never repeated, and deletes subscriptions the push service reports as expired. It receives no web traffic. Check it with `bin/kamal app logs --roles scheduler`.
+
+## 8. Logs and monitoring
 
 - **App logs:** `bin/kamal app logs -f` (add `--since 1h`). **Proxy logs:** `bin/kamal proxy logs`. **Database logs:** `bin/kamal accessory logs db`. Docker rotates container logs (10 MB cap per `config/deploy.yml`).
 - **Uptime:** add a free external monitor (for example UptimeRobot) for `https://wordspeltwrong.io/up`.
@@ -185,7 +199,7 @@ ssh deploy@<droplet-ip> "docker exec wordspeltwrong-db dropdb -U wordspeltwrong 
 - **HTTPS certificates:** Kamal Proxy renews Let's Encrypt certificates automatically. Check expiry in a browser or with your uptime monitor.
 - **Billing:** set a billing alert in the DigitalOcean account settings.
 
-## 8. Troubleshooting
+## 9. Troubleshooting
 
 | Symptom                             | Check                                                                                                                 |
 | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
@@ -196,7 +210,7 @@ ssh deploy@<droplet-ip> "docker exec wordspeltwrong-db dropdb -U wordspeltwrong 
 | Cannot connect to the database      | `bin/kamal accessory details db`; confirm the password secret matches the one used when the accessory first booted.   |
 | Image pull denied                   | Confirm the workflow has `packages: write` and the package belongs to this repository.                                |
 
-## 9. Future scaling
+## 10. Future scaling
 
 The app container is stateless, so it can scale in stages without redesign:
 

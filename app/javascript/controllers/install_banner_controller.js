@@ -8,8 +8,9 @@ import {
   onInstallChange,
   promptInstall,
 } from "lib/install_prompt";
+import { pushPromptDue } from "lib/push_notifications";
 
-// Shows a strip above the header inviting the visitor to install the app.
+// Shows a strip above the header inviting the visitor to install the app, once any reminder suggestion is settled.
 export default class extends Controller {
   static targets = ["message", "installButton"];
 
@@ -27,6 +28,7 @@ export default class extends Controller {
     const show =
       state &&
       installPromptDue(state) &&
+      !pushPromptDue(state) &&
       !isStandalone() &&
       (installAvailable() || needsManualInstall());
     this.element.hidden = !show;

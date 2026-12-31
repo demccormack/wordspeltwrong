@@ -16,6 +16,7 @@
     <meta name="twitter:card" content="summary">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
+    <%= tag.meta name: "vapid-public-key", content: Rails.configuration.x.vapid.public_key if Rails.configuration.x.vapid.public_key.present? %>
 
     <%= yield :head %>
 
@@ -43,6 +44,7 @@
 
   <body class="min-h-screen bg-linear-to-b from-brand-50 to-surface font-sans text-slate-900 antialiased">
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:rounded focus:bg-surface focus:px-3 focus:py-2">Skip to content</a>
+    <%= render "shared/push_banner" %>
     <%= render "shared/install_banner" %>
     <%= render "shared/header" %>
     <main id="main" class="mx-auto w-full max-w-5xl px-5 py-10 sm:py-16">

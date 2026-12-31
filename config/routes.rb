@@ -10,6 +10,7 @@ Rails.application.routes.draw do
   get "kpis", to: "pages#kpis", as: :kpis
   get "kpis/new", to: "pages#new_kpi", as: :new_kpi
   get "science-of-flatness", to: "pages#science_of_flatness", as: :science_of_flatness
+  resources :push_subscriptions, only: :create
 
   # Canonical, host-independent source code URL. Temporary, so the repository can move without breaking links.
   get "source", to: redirect("https://github.com/demccormack/wordspeltwrong", status: 302), as: :source

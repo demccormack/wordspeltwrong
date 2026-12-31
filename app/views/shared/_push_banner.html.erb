@@ -1,0 +1,9 @@
+<div hidden data-controller="push-banner" data-action="visitor:saved@window->push-banner#render storage@window->push-banner#render" role="region" aria-label="Enable flattening reminders" class="bg-linear-to-r from-brand-700 to-flat-500 dark:from-brand-800 dark:to-flat-700 text-white shadow-glow">
+  <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-3">
+    <p class="flex-1 text-sm font-semibold sm:text-base" aria-live="polite"><span aria-hidden="true">🔔</span> <span data-push-banner-target="message">Flatness requires consistency. Lock in your commitment by enabling push notifications.</span></p>
+    <div class="flex gap-2">
+      <button type="button" class="btn border border-white/60 bg-[color-mix(in_oklab,var(--color-brand-700)_70%,var(--color-flat-500))] px-4 py-2 text-white hover:brightness-110 disabled:opacity-60" data-push-banner-target="enableButton" data-action="push-banner#enable">Enable notifications</button>
+      <button type="button" class="btn border border-white/30 px-4 py-2 text-white hover:bg-white/10" data-push-banner-target="dismissButton" data-action="push-banner#dismiss">Not now</button>
+    </div>
+  </div>
+</div>

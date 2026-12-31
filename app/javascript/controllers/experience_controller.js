@@ -94,6 +94,7 @@ export default class extends Controller {
     window.addEventListener("storage", this.storageListener);
     this.dismissListener = () => this.syncFromStorage();
     window.addEventListener("install-banner:dismissed", this.dismissListener);
+    window.addEventListener("push-banner:updated", this.dismissListener);
   }
 
   initialise() {
@@ -128,6 +129,7 @@ export default class extends Controller {
       "install-banner:dismissed",
       this.dismissListener,
     );
+    window.removeEventListener("push-banner:updated", this.dismissListener);
   }
 
   start() {

@@ -40,7 +40,7 @@ bin/dev        # Rails server + Tailwind watcher
 
 Open <http://localhost:3000>.
 
-Environment variables are documented in `.env.example`.
+Optional local settings live in `.env` (git-ignored, loaded in development, not in tests): `cp .env.example .env`. Everything works without it except push reminders, which need VAPID keys.
 
 ## Checks
 
@@ -79,6 +79,15 @@ node script/generate_assets.mjs    # SVGs, PNG icons, partials and constants
 - Tokens and component classes (`btn-primary`, `card`, `notification`): `app/assets/tailwind/application.css`
 - Partials: `app/views/components/` (`button`, `card`, `notification`, `celebration`)
 - Confetti: `celebration` Stimulus controller (respects reduced motion)
+
+## Daily flattening reminders
+
+Visitors can opt in to a Web Push reminder at 12:15 pm in their own time zone. Subscriptions are anonymous `PushSubscription` records; the messages live in `FlatteningReminder`. Reminders need VAPID keys (locally in `.env`, see `.env.example`); without them the suggestion banner is hidden and nothing is sent. To send any reminders that are due, run:
+
+```sh
+bin/rails push_notifications:deliver   # once
+bin/rails push_notifications:schedule  # every five minutes, until stopped
+```
 
 ## Deployment and security
 

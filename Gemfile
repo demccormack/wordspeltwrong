@@ -45,6 +45,9 @@ group :development, :test do
 end
 
 group :development do
+  # Loads .env into ENV for the server, console and runner. Not loaded in tests, so they don't depend on local settings.
+  gem "dotenv-rails"
+
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"
 end
@@ -57,3 +60,5 @@ gem "selenium-webdriver", "~> 4.55", group: :test
 gem "annotaterb", "~> 4.26", group: :development
 
 gem "kamal", "~> 2.13", group: :development, require: false
+
+gem "web-push", "~> 3.1"
