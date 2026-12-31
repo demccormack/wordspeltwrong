@@ -59,6 +59,6 @@ gem "selenium-webdriver", "~> 4.55", group: :test
 
 gem "annotaterb", "~> 4.26", group: :development
 
-gem "kamal", "~> 2.12", group: :development, require: false
+gem "kamal", "~> 2.13", group: :development, require: false
 
 gem "web-push", "~> 3.1"
