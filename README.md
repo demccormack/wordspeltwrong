@@ -40,7 +40,7 @@ bin/dev        # Rails server + Tailwind watcher
 
 Open <http://localhost:3000>.
 
-Optional local settings live in `.env` (git-ignored, loaded in development and test): `cp .env.example .env`. Everything works without it except push reminders, which need VAPID keys.
+Optional local settings live in `.env` (git-ignored, loaded in development, not in tests): `cp .env.example .env`. Everything works without it except push reminders, which need VAPID keys.
 
 ## Checks
 
